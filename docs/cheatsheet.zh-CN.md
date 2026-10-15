@@ -8,11 +8,10 @@
 
 - **React 19 + antd 6 + Umi Max 4**：全面升级到最新技术栈，utoopack（Turbopack）构建
 - **样式重构**：Less → Tailwind CSS v4 + antd-style + CSS Modules，启用 CSS 变量主题
-- **AI 助手页面**：基于 Ant Design X 的聊天界面示例
 - **React Query**：从 useRequest 迁移到 @tanstack/react-query
 - **Biome**：替代 ESLint + Prettier，统一 lint 和格式化
 - **Cloudflare Worker 后端**：演示 API 独立部署，基于 Hono 框架
-- **更多**：路由预加载、骨架屏 Loading、D3 地图、Cheatsheet 速查文档、moment → dayjs、Class → 函数式组件
+- **更多**：路由预加载、骨架屏 Loading、Cheatsheet 速查文档、moment → dayjs、Class → 函数式组件
 
 → [查看完整更新日志](https://github.com/ant-design/ant-design-pro/releases/tag/v6.0.0)
 
@@ -26,21 +25,6 @@ cd my-project
 npm install
 ```
 
-项目提供两种模式：
-
-- **完整模式**：包含所有示例页面（Dashboard、表单、列表、权限等），适合参考学习
-- **精简模式**：仅保留登录页和基础布局，适合从零开发
-
-切换精简模式：
-
-```bash
-git add -A && git commit -m "chore: save before simple"  # 先提交，以便回退
-npm run simple                                             # 删除示例页面和多余依赖
-npm install                                                # 更新依赖
-```
-
-> 💡 建议先用完整模式熟悉项目结构，再切换精简模式开始开发。
-
 **目录结构：**
 
 ```
@@ -52,7 +36,6 @@ npm install                                                # 更新依赖
 ├── mock/             # Mock 数据
 ├── src/
 │   ├── components/   # 公共组件
-│   ├── locales/      # 国际化资源
 │   ├── models/       # 全局数据模型
 │   ├── services/     # API 服务层
 │   ├── utils/        # 工具函数
@@ -82,14 +65,10 @@ npm install                                                # 更新依赖
 | `npm run test:coverage` | 测试覆盖率 |
 | `npm run test:update` | 更新测试快照 |
 | `npm run tsc` | 类型检查（不生成文件） |
-| `npm run i18n-remove` | 移除国际化（locale=zh-CN） |
 | `npm run record` | 录制登录场景请求数据 |
 | `npm run openapi` | 根据 OpenAPI 生成 API 代码 |
-| `npm run simple` | 精简模式（删除示例页面和多余依赖） |
 
 > 💡 `UMI_ENV` 用于切换环境配置，对应 `config/proxy.ts` 中的不同代理规则。
-
-> 💡 `npm run simple` 会删除示例页面（dashboard、form、list 等）和多余依赖（plots 等），替换为精简路由，适合从零开始开发。**建议先提交代码，以便需要时回退。**
 
 **构建工具：** 本项目使用 [utoopack](https://github.com/utooland/utoo)（基于 Turbopack 的新一代打包器）作为默认构建工具，通过 `config/config.ts` 中的 `utoopack` 字段配置。utoopack 兼容 Webpack 配置格式，支持 `module.rules` 配置自定义加载器。
 
@@ -104,7 +83,7 @@ npm install                                                # 更新依赖
 export default [
   {
     path: '/welcome',
-    name: 'welcome',     // 对应 menu.welcome 国际化 key
+    name: '欢迎',        // 菜单显示文案
     icon: 'home',
     component: './Welcome',
   },
@@ -115,7 +94,7 @@ export default [
     access: 'canAdmin',  // 路由级权限控制
     routes: [...],
   },
-  { path: '/', redirect: '/dashboard/analysis' },
+  { path: '/', redirect: '/welcome' },
   { component: '404', path: './*' },
 ];
 ```
@@ -126,8 +105,8 @@ export default [
 import { useNavigate, useParams, useLocation } from '@umijs/max';
 
 const navigate = useNavigate();
-navigate('/dashboard');        // 跳转
-navigate(-1);                  // 后退
+navigate('/welcome');         // 跳转
+navigate(-1);                 // 后退
 
 const { id } = useParams();   // 获取动态参数 /user/:id
 const location = useLocation(); // 当前路由信息
@@ -135,7 +114,7 @@ const location = useLocation(); // 当前路由信息
 
 **菜单与权限联动：** 路由配置中 `access` 字段控制菜单可见性，未授权路由不会出现在菜单中。
 
-> 💡 `name` 字段自动映射为 `menu.xxx` 国际化 key，在 `src/locales/` 中配置翻译。
+> 💡 `name` 字段直接作为菜单显示文案（本项目已移除国际化，无需翻译文件）。
 
 → 更多内容见 [umi 路由文档](https://umijs.org/docs/guides/routes)、[Umi Max 布局与菜单](https://umijs.org/docs/max/layout-menu)
 
@@ -332,51 +311,12 @@ if (access.canAdmin) { /* ... */ }
 
 ## 国际化
 
-**配置** 在 `config/config.ts`：
+本项目**已移除国际化**：所有文案（菜单名、页面提示、错误信息等）直接硬编码为中文，无需维护翻译文件。
 
-```ts
-locale: {
-  default: 'zh-CN',
-  antd: true,         // 同步 antd 组件语言
-  baseNavigator: true, // 跟随浏览器语言
-},
-```
+- 路由的 `name` 字段就是菜单显示的中文文案
+- 不要重新引入 `formatMessage`、`useIntl`、`src/locales` 等用法
 
-**文件结构：**
-
-```
-src/locales/
-├── zh-CN.ts        # 中文入口
-├── zh-CN/
-│   ├── menu.ts     # 菜单翻译
-│   ├── pages.ts    # 页面翻译
-│   └── ...
-├── en-US.ts        # 英文入口
-└── en-US/
-    └── ...
-```
-
-**使用方式：**
-
-```tsx
-import { useIntl, FormattedMessage } from '@umijs/max';
-
-// Hook 方式
-const intl = useIntl();
-intl.formatMessage({ id: 'menu.welcome' });
-
-// 组件方式
-<FormattedMessage id="menu.welcome" />
-```
-
-**切换语言：**
-
-```tsx
-import { setLocale } from '@umijs/max';
-setLocale('en-US', false);  // false = 不刷新页面
-```
-
-→ 更多内容见 [Umi Max 国际化](https://umijs.org/docs/max/i18n)
+→ 如确需多语言，参考 [Umi Max 国际化](https://umijs.org/docs/max/i18n) 自行搭建
 
 ## 样式
 
@@ -487,7 +427,7 @@ export default {
 修改 `config/defaultSettings.ts` 的 `colorPrimary`，开发时可用 SettingDrawer 实时调整。
 
 **Q: 如何添加新页面？**
-1. 在 `src/pages/` 下创建组件 2. 在 `config/routes.ts` 添加路由 3. 在 `src/locales/` 添加菜单翻译（如需）
+1. 在 `src/pages/` 下创建组件 2. 在 `config/routes.ts` 添加路由（`name` 即菜单中文文案）
 
 **Q: 如何添加全局状态？**
 在 `src/models/` 下创建文件，导出自定义 Hook，组件中通过 `useModel('文件名')` 使用。
@@ -515,13 +455,9 @@ npx skills add ant-design/ant-design-pro
 # 1. 创建页面组件
 #    文件路径：src/pages/my-page/index.tsx
 
-# 2. 在路由配置中注册
+# 2. 在路由配置中注册（name 即菜单中文文案）
 #    文件路径：config/routes.ts
-#    { path: '/my-page', name: 'myPage', icon: 'file', component: './my-page' }
-
-# 3. 添加国际化翻译（如需菜单显示）
-#    文件路径：src/locales/zh-CN/menu.ts → menu.myPage: '我的页面'
-#    文件路径：src/locales/en-US/menu.ts → menu.myPage: 'My Page'
+#    { path: '/my-page', name: '我的页面', icon: 'file', component: './my-page' }
 ```
 
 ### 添加全局状态
@@ -553,14 +489,6 @@ npx skills add ant-design/ant-design-pro
 # 2. 运行生成命令（覆盖 src/services/ant-design-pro/）
 npm run openapi
 # 3. 不要手动编辑生成代码，改 oneapi.json 重新生成
-```
-
-### 切换到精简模式
-
-```bash
-git add -A && git commit -m "chore: save before simple"  # 必须先提交
-npm run simple                                              # 不可逆操作
-npm install                                                 # 更新依赖
 ```
 
 ## AI Skills（Claude Code）
@@ -614,7 +542,6 @@ npx skills add ant-design/ant-design-pro
 ## 注意事项
 
 - **`src/services/ant-design-pro/`** 为自动生成代码，禁止手动编辑。修改 `config/oneapi.json` 后执行 `npm run openapi` 重新生成
-- **`npm run simple` 不可逆**：会删除示例页面和多余依赖，执行前务必提交代码
 - **`.umi` 临时目录**：`src/.umi` 由 Umi 自动生成，遇到异常可删除后重启开发服务器
 - **Biome 代替 ESLint**：项目使用 Biome 进行 lint 和格式化，不要安装 ESLint 或 Prettier 插件
 - **Commit 规范**：必须遵循 [Conventional Commits](https://www.conventionalcommits.org/)，如 `feat:`, `fix:`, `chore:` 等

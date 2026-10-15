@@ -19,9 +19,9 @@ Language: English | [简体中文](./README.zh-CN.md)
 </div>
 
 - Preview: https://preview.pro.ant.design
-- Documentation: [docs/cheatsheet.en-US.md](./docs/cheatsheet.en-US.md)
+- Documentation: [docs/cheatsheet.zh-CN.md](./docs/cheatsheet.zh-CN.md)
 - ChangeLog: https://github.com/ant-design/ant-design-pro/releases
-- FAQ: [docs/cheatsheet.en-US.md#faq](./docs/cheatsheet.en-US.md#faq)
+- FAQ: [docs/cheatsheet.zh-CN.md#faq](./docs/cheatsheet.zh-CN.md#faq)
 - **v6 Released!** — [What's new in v6](https://github.com/ant-design/ant-design-pro/releases/tag/v6.0.0)
 
 ## Features
@@ -33,47 +33,20 @@ Language: English | [简体中文](./README.zh-CN.md)
 - :rocket: **State of The Art Development**: Newest development stack of React 19/[Umi Max 4](https://umijs.org/)/[antd 6](https://ant.design/)/[utoopack](https://utoo.land)
 - :iphone: **Responsive**: Designed for variable screen sizes
 - :art: **Theming**: Customizable theme with [Tailwind CSS v4](https://tailwindcss.com/) + [antd-style](https://github.com/ant-design/antd-style)
-- :globe_with_meridians: **International**: Built-in i18n solution
 - :gear: **Best Practices**: Solid workflow to make your code healthy
 - :1234: **Mock development**: Easy to use mock development solution
-- :robot: **AI Assistant**: Built-in AI chatbot page powered by [Ant Design X](https://x.ant.design/)
 - :white_check_mark: **UI Test**: Fly safely with unit and e2e tests
 
 ## Templates
 
 ```
 - Welcome
-- Dashboard
-  - Analysis
-  - Monitor
-  - Workplace
-- Form
-  - Basic Form
-  - Step Form
-  - Advanced Form
-- List
-  - Search List (Articles/Projects/Applications)
-  - Table List
-  - Basic List
-  - Card List
-- Profile
-  - Basic Profile
-  - Advanced Profile
-- Result
-  - Success
-  - Fail
-- Exception
-  - 403
-  - 404
-  - 500
-- Account
-  - Account Center
-  - Account Settings
-- AI Assistant
+- Admin (access control example)
+  - Second Level Menu
+- Table List (ProTable example)
 - User
   - Login
-  - Register
-  - Register Result
+- 404
 ```
 
 ## Usage
@@ -96,25 +69,8 @@ npm install
 ### Development
 
 ```bash
-# Start development server (full version by default)
 npm start
 ```
-
-### Simplify to Simple Version
-
-This project includes all blocks by default. If you need a minimal version, run:
-
-```bash
-npm run simple
-```
-
-This will:
-- Remove extra page directories (dashboard, form, list/*, profile, result, exception, account, etc.)
-- Remove extra mock files
-- Replace routes with simple version
-- Remove extra dependencies from package.json
-
-**Note**: This operation is irreversible and will permanently delete files.
 
 ### Build
 

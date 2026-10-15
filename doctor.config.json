@@ -22,7 +22,6 @@
           "src/global.tsx",
           "src/global.style.ts",
           "src/loading.tsx",
-          "src/locales/**",
           "src/pages/**",
           "tests/__mocks__/**"
         ],
@@ -33,10 +32,7 @@
         "rules": ["deslop/unused-dev-dependency"]
       },
       {
-        "files": [
-          "src/pages/form/advanced-form/index.tsx",
-          "src/pages/table-list/index.tsx"
-        ],
+        "files": ["src/pages/table-list/index.tsx"],
         "rules": ["react-doctor/no-giant-component"]
       }
     ]
