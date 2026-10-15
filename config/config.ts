@@ -198,9 +198,6 @@ export default defineConfig({
 
   tailwindcss: {},
 
-  mock: {
-    include: ['src/pages/**/_mock.ts'],
-  },
   utoopack: {
     module: {
       rules: {

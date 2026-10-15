@@ -2,7 +2,7 @@
 
 > 本文档分析工程内**每个目录与文件的功能及存在必要性**，同时渲染在欢迎页。
 > 技术栈：React 19 · antd 6 · Umi Max 4 · utoopack（Turbopack）· Tailwind CSS v4 · Biome · vitest
-> 环境要求：**Node ≥ 22**（`.nvmrc` 已声明）。启动：`npm start`（端口 8000），Mock 登录账号 `admin` / `ant.design`
+> 环境要求：**Node ≥ 22**（`.nvmrc` 已声明）。启动：`npm start`（端口 8000，`/api/**` 代理到 FastAPI 后端 8002），登录账号 `admin` / `ant.design`
 
 **必要性图例**
 
@@ -11,7 +11,7 @@
 | ✅ 必要 | 框架运行 / 构建 / 测试必需，删除即坏 |
 | 🔧 工程基建 | 质量与效率工具，建议保留 |
 | 📦 示例参考 | 脚手架演示代码，正式开发时可删可换 |
-| ⚠️ 待调整 | 接入 FastAPI 后端时需要修改 |
+| ⚠️ 待调整 | 契约/接入有遗留问题，动手前先看说明 |
 
 ## 目录总览
 
@@ -19,7 +19,6 @@
 explorer-web/
 ├── config/           构建与运行配置
 ├── docs/             项目文档（本文档）
-├── mock/             开发期 Mock 接口
 ├── public/           原样拷贝的静态资源
 ├── src/              应用源码
 ├── tests/            测试基础设施
@@ -56,8 +55,7 @@ explorer-web/
 
 | 脚本 | 说明 |
 | --- | --- |
-| `npm start` | 启动开发服务器（UMI_ENV=dev，带 Mock，端口 8000） |
-| `npm run dev` | 不带 Mock 启动 |
+| `npm start` | 启动开发服务器（端口 8000，`/api/**` 代理到 FastAPI 后端 8002） |
 | `npm run build` | 构建生产产物（utoopack） |
 | `npm run preview:build` | 构建并本地预览 |
 | `npm run lint` | Biome lint + tsc 类型检查 |
@@ -74,11 +72,11 @@ explorer-web/
 
 | 文件 | 功能 | 必要性 |
 | --- | --- | --- |
-| `config.ts` | defineConfig 主配置：mock、openAPI、tailwindcss、utoopack（含 `.md` 加载规则）、exportStatic 静态化、define 注入版本号 | ✅ |
+| `config.ts` | defineConfig 主配置：openAPI、tailwindcss、utoopack（含 `.md` 加载规则）、exportStatic 静态化、define 注入版本号 | ✅ |
 | `routes.ts` | 声明式路由表。`name` 即菜单中文文案，`access` 字段控制菜单可见性，`layout: false` 的路由脱离 ProLayout | ✅ |
 | `defaultSettings.ts` | ProLayout 布局设置：`layout: 'mix'` + `splitMenus: true` —— 顶部横向一级菜单、左侧二级菜单的关键配置 | ✅ |
-| `proxy.ts` | 开发环境代理。test 环境已预留 FastAPI 地址占位（`localhost:8001`，TODO） | ⚠️ |
-| `oneapi.json` | OpenAPI 契约，`npm run openapi` 据此生成 `src/services/ant-design-pro/` | ⚠️ 接 FastAPI 后替换为自己的契约 |
+| `proxy.ts` | 开发环境代理：`/api/**` → FastAPI 后端 `localhost:8002`。**不能用 8001**：dev server 跑在 8000 时 utoopack 会占用 8001 作内部端口 | ✅ |
+| `oneapi.json` | OpenAPI 契约，`npm run openapi` 据此生成 `src/services/ant-design-pro/`。**⚠️ 契约已与实际接口偏离，当前勿重新生成**（见文末待办） | ⚠️ |
 | `md-raw-loader.cjs` | utoopack 自定义加载器：把 `.md` 文件导入为字符串。**欢迎页渲染本文档依赖它** | ✅ |
 
 ## 三、src/ — 应用源码
@@ -87,12 +85,12 @@ explorer-web/
 
 | 文件 | 功能 | 必要性 |
 | --- | --- | --- |
-| `app.tsx` | 运行时配置：`getInitialState`（登录态获取、失效跳登录）、ProLayout 运行时配置（菜单渲染、头像、页脚、SettingDrawer）、`request` 的 baseURL（**当前为空 + TODO，接 FastAPI 后配置**） | ✅ |
+| `app.tsx` | 运行时配置：`getInitialState`（登录态获取、失效跳登录）、ProLayout 运行时配置（菜单渲染、头像、页脚、SettingDrawer）、`request` 的 baseURL（空串：开发经代理同源，后端独立部署时再按环境配置） | ✅ |
 | `access.ts` | 权限定义：`canAdmin = currentUser.access === 'admin'` | ✅ |
 | `global.tsx` | 全局副作用入口，目前导入 Tailwind | ✅ |
 | `global.less` | 全局样式（umi 自动加载）：AlibabaSans 字体、html/body 基础样式 | ✅ |
 | `loading.tsx` | 路由懒加载时的骨架屏 | ✅ |
-| `requestErrorConfig.ts` | 统一请求错误处理：登录失效跳转、网络/超时/业务错误中文提示 | ✅ |
+| `requestErrorConfig.ts` | 统一请求错误处理 + **token 拦截器**（从 localStorage 取凭证附加 `Authorization: Bearer`）、登录失效跳转、网络/超时/业务错误中文提示 | ✅ |
 | `typings.d.ts` | 静态资源模块声明（`*.md`/`*.css`…）与 `__APP_VERSION__` 等全局常量类型 | ✅ |
 
 ### pages/ — 页面
@@ -122,23 +120,13 @@ explorer-web/
 
 | 路径 | 功能 | 必要性 |
 | --- | --- | --- |
-| `services/ant-design-pro/` | `npm run openapi` 自动生成（api.ts / login.ts / typings.d.ts）。**禁止手改**；其中 notices 等端点已无页面使用 | ⚠️ 接 FastAPI 后用新契约重新生成 |
+| `services/ant-design-pro/` | `npm run openapi` 自动生成（api.ts / login.ts / typings.d.ts）。**禁止手改，且当前勿重新生成**——契约已偏离实际接口（见文末待办）；notices 等端点已无页面使用 | ⚠️ |
 
 ### 测试文件（与源码同目录）
 
 `access.test.ts`、`app.test.tsx`、`requestErrorConfig.test.ts`、`table-list/index.test.tsx` —— 共 4 个文件 32 个用例 ✅
 
-## 四、mock/ — 开发期 Mock
-
-| 文件 | 功能 | 必要性 |
-| --- | --- | --- |
-| `user.ts` | 登录 / 当前用户 / 登出，及 401/403/404/500 错误模拟端点 | ✅ 开发期 |
-| `listTableList.ts` | `/api/rule` 表格 CRUD（table-list 页数据源） | ✅ 开发期 |
-| `utils.ts` | 公共数据：defaultUser、waitTime | ✅ 开发期 |
-
-> 整体定位：接入 FastAPI 后按接口逐个退役 ⚠️。页面级 Mock 放 `src/pages/**/_mock.ts`，Umi 自动注册。
-
-## 五、public/ — 静态资源（构建时原样拷贝）
+## 四、public/ — 静态资源（构建时原样拷贝）
 
 | 文件 | 功能 | 必要性 |
 | --- | --- | --- |
@@ -146,13 +134,13 @@ explorer-web/
 | `logo.svg` | 登录页 Logo | ✅ |
 | `scripts/loading.js` | 首屏白屏占位动画（`config.ts` head 注入，早于 React 挂载执行） | ✅ |
 
-## 六、tests/ — 测试基础设施
+## 五、tests/ — 测试基础设施
 
 | 文件 | 功能 | 必要性 |
 | --- | --- | --- |
 | `setupTests.ts` | vitest 全局 setup：localStorage / Worker / MessageChannel / matchMedia / ResizeObserver 等 browser API mock | ✅ |
 
-## 七、工程化目录
+## 六、工程化目录
 
 | 目录 | 功能 | 必要性 |
 | --- | --- | --- |
@@ -164,7 +152,7 @@ explorer-web/
 | `.claude/skills/pro-upgrade/` | Claude Code 技能：`/pro-upgrade` 对比最新脚手架并辅助升级 | 🔧 |
 | `docs/cheatsheet.md` | 本文档 | ✅ |
 
-## 八、生成物（不入库，可随时删除重建）
+## 七、生成物（不入库，可随时删除重建）
 
 | 目录 | 说明 |
 | --- | --- |
@@ -173,18 +161,24 @@ explorer-web/
 | `src/.umi/` | Umi 临时生成代码。**dev server 行为异常时删除它并重启** |
 | `.turbopack/` | utoopack 持久化缓存。进程被强杀后可能损坏（报 `PersistedCode::to_code was canceled`），删除后重启会全量重建 |
 
-## 九、接入 FastAPI 后端前的待办清单
+## 八、FastAPI 后端接入状态与遗留事项
 
-1. **`config/oneapi.json`** —— 替换为 FastAPI 的 OpenAPI 契约（FastAPI 自带 `/openapi.json`），然后 `npm run openapi` 重新生成 `src/services/`
-2. **`src/app.tsx`** —— 配置 `request.baseURL`（当前为空字符串 + TODO）
-3. **`config/proxy.ts`** —— 取消 dev 代理注释，指向本地 FastAPI（占位 `http://localhost:8001`）
-4. **`mock/`** —— 后端接口就绪后按页面逐个退役
-5. （可选）删除示例页：`Admin.tsx`、`table-list/`；`Welcome` 替换为业务首页（连带 `docs/cheatsheet.md` 与 `config/md-raw-loader.cjs` 一并处理）
-6. （可选）`README.md` 改写为业务项目说明
+已接入 `../explorer-backend`（FastAPI，端口 **8002**，JSON 文件存储，账号 `admin`/`user`，密码 `ant.design`）：
 
-## 十、日常开发约定（红线）
+- ✅ `config/proxy.ts`：dev 代理 `/api/**` → `http://localhost:8002`
+- ✅ token 鉴权闭环：登录页存 `localStorage` → `requestErrorConfig.ts` 拦截器附加 `Authorization: Bearer` → 退出登录清理
+- ✅ `mock/` 目录与 `dev`/`start:*` 系列冗余脚本已删除，`npm start` 即连后端
+- ✅ 修复模板遗留 bug：CreateForm / UpdateForm / 批量删除的调用签名与服务层不匹配（此前发送畸形请求体）
 
-- **禁止手改 `src/services/ant-design-pro/`** —— 自动生成，改契约后重新生成
+遗留事项：
+
+1. **`config/oneapi.json` 契约与实际接口不符** —— 它声明 `PUT`/`DELETE /api/rule`，而真实接口是 `POST /api/rule` + 请求体 `method` 字段区分动作（一个路径无法声明三个 POST，契约文件天然表达不了）。**当前运行 `npm run openapi` 会生成结构不同且与运行时不符的代码**（函数被拆到 login.ts/rule.ts、方法变更），破坏现有页面。正确路径：先把后端接口 REST 化（PUT/DELETE 真实生效），再以 FastAPI 自带的 `/openapi.json` 为契约重新生成服务层，并同步修改页面调用
+2. （可选）删除示例页：`Admin.tsx`、`table-list/`；`Welcome` 替换为业务首页（连带 `docs/cheatsheet.md` 与 `config/md-raw-loader.cjs` 一并处理）
+3. （可选）`README.md` 改写为业务项目说明（现为脚手架原版，其中“Mock 数据”特性描述已过时）
+
+## 九、日常开发约定（红线）
+
+- **禁止手改 `src/services/ant-design-pro/`，当前也勿运行 `npm run openapi`** —— 契约已偏离实际接口，重新生成会产出破坏性代码（见第八节遗留事项）
 - **写 antd 代码前先 `npx antd info <Component>`** —— 不要凭记忆猜 API
 - **提交前**：`npm run lint` 与 `npx antd lint ./src` 零错误；Conventional Commits 格式；**Node 22 下提交**
 - **样式优先级**：Tailwind（布局）→ antd-style（主题 token）→ CSS Modules → Less（仅遗留全局）

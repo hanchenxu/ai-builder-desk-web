@@ -6,13 +6,13 @@ Ant Design Pro — React enterprise boilerplate on Umi Max v4, antd v6, ProCompo
 
 ## Commands
 
-`npm start` (dev+mock), `npm run dev` (no mock), `npm run build` (utoopack), `npm run lint` (Biome+tsc), `npm run test` (Jest), `npx antd lint ./src` (antd-specific checks).
+`npm start` (dev, port 8000, `/api/**` proxied to the FastAPI backend on 8002), `npm run build` (utoopack), `npm run lint` (Biome+tsc), `npm run test` (vitest), `npx antd lint ./src` (antd-specific checks).
 
 Other: `npm run openapi` (regenerate `src/services/`), `npm run biome` (auto-fix), `npm run tsc` (type-check only).
 
 ## Critical Rules
 
-- **Never edit `src/services/ant-design-pro/`** — auto-generated, regenerate with `npm run openapi`
+- **Never edit `src/services/ant-design-pro/`** — auto-generated. **Do NOT run `npm run openapi` either**: `config/oneapi.json` declares PUT/DELETE while the real API uses POST + `method` field, so regenerating would emit divergent, broken service code. Rewrite the contract first (see cheatsheet 待办)
 - **Biome only** — no ESLint, no Prettier. Both `npm run lint` and `npx antd lint ./src` must pass before commit
 - **Always `npx antd info <Component>` before writing antd code** — don't guess APIs from memory
 - **Conventional commits** required (commitlint enforced)
@@ -25,7 +25,7 @@ Other: `npm run openapi` (regenerate `src/services/`), `npm run biome` (auto-fix
 
 **Convention files** (`src/`): `app.tsx` (runtime config + `getInitialState`), `access.ts` (permissions), `global.tsx` (side effects), `loading.tsx`, `typings.d.ts`.
 
-**Auth**: `getInitialState()` → `GET /api/currentUser`; 401 → redirect login. `access.ts`: `canAdmin = currentUser.access === 'admin'`. Mock creds: `admin`/`ant.design` or `user`/`ant.design`.
+**Auth**: token-based against the FastAPI backend. Login page stores the token in `localStorage`; `src/requestErrorConfig.ts` interceptor attaches `Authorization: Bearer`; logout (AvatarDropdown) clears it. `getInitialState()` → `GET /api/currentUser`; 401 → redirect login. `access.ts`: `canAdmin = currentUser.access === 'admin'`. Backend creds: `admin`/`ant.design` or `user`/`ant.design` (backend dir `../explorer-backend`, JSON-file storage).
 
 **State**: `useModel('filename')` for global hooks (`src/models/`). `useModel('@@initialState')` for currentUser/settings. ProTable `request` prop for most data loading. `@tanstack/react-query` for complex server state.
 
@@ -35,9 +35,7 @@ Other: `npm run openapi` (regenerate `src/services/`), `npm run biome` (auto-fix
 
 **i18n**: removed — all copy is hardcoded Chinese. Write Chinese text directly; do not reintroduce `formatMessage`/`src/locales`.
 
-**Mock**: `mock/` (global) + `src/pages/**/_mock.ts` (co-located). Express-style handlers.
-
-**Backend**: user's own FastAPI service (planned, replaces the deleted demo API). Wire via `src/app.tsx` `baseURL` or `config/proxy.ts` dev proxy.
+**Backend**: `../explorer-backend` (FastAPI, port 8002, JSON-file storage, own CLAUDE.md). Dev wiring: `config/proxy.ts` proxies `/api/**` → `http://localhost:8002`. Port 8001 is unavailable — utoopack uses it internally while the dev server runs on 8000.
 
 ## AI Skills
 
