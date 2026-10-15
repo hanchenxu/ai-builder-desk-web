@@ -152,10 +152,9 @@ const TableList: React.FC = () => {
         return;
       }
 
+      // removeRule 会把 options 展开进请求体（method: 'delete'），key 直接传数组
       await delRun({
-        data: {
-          key: selectedRows.map((row) => row.key),
-        },
+        key: selectedRows.map((row) => row.key),
       });
     },
     [delRun, messageApi.warning],

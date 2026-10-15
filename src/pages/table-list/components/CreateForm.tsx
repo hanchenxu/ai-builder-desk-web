@@ -46,7 +46,8 @@ const CreateForm: FC<CreateFormProps> = (props) => {
         modalProps={{ okButtonProps: { loading } }}
         onFinish={async (value) => {
           try {
-            await run({ data: value as API.RuleListItem });
+            // addRule 会把 options 展开进请求体（method: 'post'），这里直接传表单值
+            await run(value as API.RuleListItem);
             return true;
           } catch {
             return false;

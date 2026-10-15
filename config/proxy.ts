@@ -10,33 +10,20 @@
  * @doc https://umijs.org/docs/guides/proxy
  */
 export default {
-  // 如果需要代理到自研 FastAPI 后端（如 http://localhost:8001），请取消注释按需调整
-  // dev: {
-  //   // localhost:8000/api/** -> http://localhost:8001/api/**
-  //   '/api/': {
-  //     // 要代理的地址
-  //     target: 'http://localhost:8001',
-  //     // 配置了这个可以从 http 代理到 https
-  //     // 依赖 origin 的功能可能需要这个，比如 cookie
-  //     changeOrigin: true,
-  //   },
-  // },
+  // 代理到自研 FastAPI 后端（explorer-backend，端口 8002）。
+  // 注意不能用 8001：dev server 跑在 8000 时，utoopack 会占用 8001 作内部端口。
+  dev: {
+    // localhost:8000/api/** -> http://localhost:8002/api/**
+    '/api/': {
+      // 要代理的地址
+      target: 'http://localhost:8002',
+      // 配置了这个可以从 http 代理到 https
+      // 依赖 origin 的功能可能需要这个，比如 cookie
+      changeOrigin: true,
+    },
+  },
   /**
    * @name 详细的代理配置
    * @doc https://github.com/chimurai/http-proxy-middleware
    */
-  test: {
-    // localhost:8000/api/** -> http://localhost:8001/api/**
-    // TODO: 替换为你的 FastAPI 后端地址
-    '/api/': {
-      target: 'http://localhost:8001',
-      changeOrigin: true,
-    },
-  },
-  pre: {
-    '/api/': {
-      target: 'your pre url',
-      changeOrigin: true,
-    },
-  },
 };

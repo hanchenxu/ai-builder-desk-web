@@ -135,6 +135,12 @@ const Login: React.FC = () => {
       // 登录
       const msg = await login({ ...values, type });
       if (msg.status === 'ok') {
+        // FastAPI 后端（explorer-backend）返回登录凭证；mock 时代无此字段，
+        // 服务层按新契约重新生成前，先以交叉类型补充声明
+        const { token } = msg as API.LoginResult & { token?: string };
+        if (token) {
+          localStorage.setItem('token', token);
+        }
         const defaultLoginSuccessMessage = '登录成功！';
         message.success(defaultLoginSuccessMessage);
         await fetchUserInfo();

@@ -46,11 +46,13 @@ const UpdateForm: React.FC<UpdateFormProps> = (props) => {
   }, []);
 
   const onFinish = useCallback(
-    async (values?: any) => {
-      await run({ data: values });
+    async (formValues?: any) => {
+      // updateRule 会把 options 展开进请求体（method: 'update'），
+      // 以行数据（含 key）为底、表单值覆盖 name/desc
+      await run({ ...values, ...formValues });
       onCancel();
     },
-    [onCancel, run],
+    [onCancel, run, values],
   );
 
   return (
