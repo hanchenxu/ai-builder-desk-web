@@ -59,15 +59,6 @@ vi.mock('antd', async () => {
   };
 });
 
-vi.mock('@umijs/max', () => ({
-  useIntl: () => ({
-    formatMessage: vi.fn(({ defaultMessage }) => defaultMessage),
-  }),
-  FormattedMessage: ({ defaultMessage }: { defaultMessage: string }) => (
-    <span>{defaultMessage}</span>
-  ),
-}));
-
 vi.mock('./service', () => ({
   fakeSubmitForm: vi.fn(),
 }));

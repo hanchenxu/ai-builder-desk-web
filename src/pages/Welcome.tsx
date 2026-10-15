@@ -1,9 +1,8 @@
 import { PageContainer } from '@ant-design/pro-components';
 import XMarkdown from '@ant-design/x-markdown';
 import '@ant-design/x-markdown/es/XMarkdown/index.css';
-import enUS from '@root/docs/cheatsheet.en-US.md';
 import zhCN from '@root/docs/cheatsheet.zh-CN.md';
-import { getLocale, useIntl, useModel } from '@umijs/max';
+import { useModel } from '@umijs/max';
 import { Card } from 'antd';
 import hljs from 'highlight.js';
 import React from 'react';
@@ -34,11 +33,6 @@ const InfoCard: React.FC<InfoCardProps> = ({ title, index, desc, href }) => (
     </Card>
   </a>
 );
-
-const mdContent: Record<string, string> = {
-  'zh-CN': zhCN,
-  'en-US': enUS,
-};
 
 // XMarkdown Renderer passes class names via non-standard props
 interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
@@ -113,41 +107,24 @@ const infoCards = [
   {
     index: 1,
     href: 'https://umijs.org/docs/introduce/introduce',
-    titleId: 'pages.welcome.infoCard.umi.title',
-    titleDefault: 'Learn umi',
-    descId: 'pages.welcome.infoCard.umi.desc',
-    descDefault:
-      'umi is an extensible enterprise-level frontend framework based on routing, supporting both config-based and convention-based routes.',
+    title: '了解 umi',
+    desc: 'umi 是一个可扩展的企业级前端应用框架，以路由为基础，支持配置式路由和约定式路由。',
   },
   {
     index: 2,
     href: 'https://ant.design',
-    titleId: 'pages.welcome.infoCard.antd.title',
-    titleDefault: 'Learn Ant Design',
-    descId: 'pages.welcome.infoCard.antd.desc',
-    descDefault:
-      'antd is a React UI component library based on the Ant Design system, mainly for enterprise-level mid-end products.',
+    title: '了解 Ant Design',
+    desc: 'antd 是基于 Ant Design 设计体系的 React UI 组件库，主要用于研发企业级中后台产品。',
   },
   {
     index: 3,
     href: 'https://procomponents.ant.design',
-    titleId: 'pages.welcome.infoCard.procomponents.title',
-    titleDefault: 'Learn Pro Components',
-    descId: 'pages.welcome.infoCard.procomponents.desc',
-    descDefault:
-      'ProComponents provides higher-abstraction template components on top of Ant Design, with one-component-one-page philosophy.',
+    title: '了解 Pro Components',
+    desc: 'ProComponents 是基于 Ant Design 的高抽象模板组件，以一个组件就是一个页面为开发理念。',
   },
 ] as const;
 
 const Welcome: React.FC = () => {
-  const intl = useIntl();
-  const locale = getLocale();
-  const normalizedLocale = locale.toLowerCase();
-  const content =
-    mdContent[locale] ??
-    (normalizedLocale.startsWith('zh')
-      ? mdContent['zh-CN']
-      : mdContent['en-US']);
   const { initialState } = useModel('@@initialState');
   const isDark = initialState?.settings?.navTheme === 'realDark';
 
@@ -155,20 +132,8 @@ const Welcome: React.FC = () => {
     <PageContainer
       title={
         <>
-          {intl.formatMessage(
-            {
-              id: 'pages.welcome.celebrationTitle',
-              defaultMessage: '欢迎使用 Ant Design Pro {v6}',
-            },
-            {
-              v6: (
-                <span key="v6" className="welcome-gradient-title">
-                  V6
-                </span>
-              ),
-            },
-          )}
-          🎉
+          欢迎使用 Ant Design Pro{' '}
+          <span className="welcome-gradient-title">V6</span> 🎉
         </>
       }
     >
@@ -179,7 +144,7 @@ const Welcome: React.FC = () => {
         <div className="min-w-0 md:flex-[2] welcome-markdown">
           <Card>
             <XMarkdown components={mdComponents} config={mdConfig}>
-              {content}
+              {zhCN}
             </XMarkdown>
           </Card>
         </div>
@@ -189,14 +154,8 @@ const Welcome: React.FC = () => {
               key={card.href}
               index={card.index}
               href={card.href}
-              title={intl.formatMessage({
-                id: card.titleId,
-                defaultMessage: card.titleDefault,
-              })}
-              desc={intl.formatMessage({
-                id: card.descId,
-                defaultMessage: card.descDefault,
-              })}
+              title={card.title}
+              desc={card.desc}
             />
           ))}
         </div>

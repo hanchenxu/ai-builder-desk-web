@@ -68,15 +68,6 @@ vi.mock('antd', async () => {
   };
 });
 
-vi.mock('@umijs/max', () => ({
-  useIntl: () => ({
-    formatMessage: vi.fn(({ defaultMessage }) => defaultMessage),
-  }),
-  FormattedMessage: ({ defaultMessage }: { defaultMessage: string }) => (
-    <span>{defaultMessage}</span>
-  ),
-}));
-
 vi.mock('@/services/ant-design-pro/api', () => ({
   rule: vi.fn(),
   removeRule: vi.fn(),
@@ -141,8 +132,8 @@ describe('TableList', () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByText('Rule name')).toBeInTheDocument();
-    expect(screen.getByText('Description')).toBeInTheDocument();
+    expect(screen.getByText('规则名称')).toBeInTheDocument();
+    expect(screen.getByText('描述')).toBeInTheDocument();
   });
 
   it('should render table after data loading', async () => {

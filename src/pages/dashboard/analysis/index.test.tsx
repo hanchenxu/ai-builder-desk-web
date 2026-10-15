@@ -12,15 +12,6 @@ vi.mock('@ant-design/pro-components', () => ({
 }));
 
 // Mock dependencies
-vi.mock('@umijs/max', () => ({
-  useIntl: () => ({
-    formatMessage: vi.fn(({ defaultMessage }) => defaultMessage),
-  }),
-  FormattedMessage: ({ defaultMessage }: { defaultMessage: string }) => (
-    <span>{defaultMessage}</span>
-  ),
-}));
-
 vi.mock('./service', () => ({
   fakeChartData: vi.fn(),
 }));
@@ -62,7 +53,7 @@ vi.mock('./components/TopSearch', () => ({
 vi.mock('./components/ProportionSales', () => ({
   default: ({ loading, salesPieData }: any) => (
     <div data-testid="proportion-sales">
-      ProportionSales -{' '}
+      ProportionSales -
       {loading ? 'loading' : `${salesPieData?.length || 0} items`}
     </div>
   ),
