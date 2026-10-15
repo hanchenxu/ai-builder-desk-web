@@ -181,7 +181,8 @@ export const layout: RunTimeLayoutConfig = ({
  * @doc https://umijs.org/docs/max/request#配置
  */
 export const request: RequestConfig = {
-  baseURL: isDev ? '' : 'https://pro-api.ant-design-demo.workers.dev',
+  // TODO: 接入自研 FastAPI 后端后，按环境配置 baseURL（开发环境可用 config/proxy.ts 代理）
+  baseURL: '',
   ...errorConfig,
 };
 

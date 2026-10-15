@@ -37,7 +37,7 @@ Other: `npm run openapi` (regenerate `src/services/`), `npm run biome` (auto-fix
 
 **Mock**: `mock/` (global) + `src/pages/**/_mock.ts` (co-located). Express-style handlers.
 
-**Cloudflare Worker**: `cloudflare-worker/` — separate Hono app, own `package.json`, not an npm workspace.
+**Backend**: user's own FastAPI service (planned, replaces the deleted demo API). Wire via `src/app.tsx` `baseURL` or `config/proxy.ts` dev proxy.
 
 ## AI Skills
 

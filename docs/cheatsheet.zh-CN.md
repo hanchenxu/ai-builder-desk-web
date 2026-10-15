@@ -10,7 +10,6 @@
 - **样式重构**：Less → Tailwind CSS v4 + antd-style + CSS Modules，启用 CSS 变量主题
 - **React Query**：从 useRequest 迁移到 @tanstack/react-query
 - **Biome**：替代 ESLint + Prettier，统一 lint 和格式化
-- **Cloudflare Worker 后端**：演示 API 独立部署，基于 Hono 框架
 - **更多**：路由预加载、骨架屏 Loading、Cheatsheet 速查文档、moment → dayjs、Class → 函数式组件
 
 → [查看完整更新日志](https://github.com/ant-design/ant-design-pro/releases/tag/v6.0.0)
@@ -57,15 +56,12 @@ npm install
 | `npm run build` | 构建生产产物 |
 | `npm run preview` | 预览已构建产物（需先 `npm run build`，端口 8000） |
 | `npm run preview:build` | 构建并本地预览（端口 8000） |
-| `npm run deploy` | 构建并部署到 GitHub Pages |
 | `npm run analyze` | 构建产物体积分析 |
 | `npm run lint` | 代码检查（Biome + TypeScript） |
 | `npm run biome` | Biome 自动修复 |
 | `npm test` | 运行测试 |
 | `npm run test:coverage` | 测试覆盖率 |
-| `npm run test:update` | 更新测试快照 |
 | `npm run tsc` | 类型检查（不生成文件） |
-| `npm run record` | 录制登录场景请求数据 |
 | `npm run openapi` | 根据 OpenAPI 生成 API 代码 |
 
 > 💡 `UMI_ENV` 用于切换环境配置，对应 `config/proxy.ts` 中的不同代理规则。
@@ -440,7 +436,7 @@ npx skills add ant-design/ant-design-pro
 然后在项目根目录用 Claude Code 运行 `/pro-upgrade`，AI 会自动对比最新模板并辅助完成升级（依赖、配置、代码模式等），遇到冲突时会保守处理并询问确认。如使用其他 AI 助手，可将 `.claude/skills/pro-upgrade/SKILL.md` 中的内容提供给它。
 
 **Q: 如何部署？**
-`npm run build` 生成 `dist/` 目录，部署到任意静态服务器。配置 `publicPath` 处理非根目录部署。`npm run deploy` 会自动构建并发布到 GitHub Pages（推送到 gh-pages 分支）。
+`npm run build` 生成 `dist/` 目录，部署到任意静态服务器。配置 `publicPath` 处理非根目录部署。
 
 **Q: 如何使用 OpenAPI 代码生成？**
 1. 在 `config/config.ts` 配置 `openAPI` 2. 运行 `npm run openapi` 3. 自动生成 `src/services/` 下的代码
