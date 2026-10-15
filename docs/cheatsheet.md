@@ -1,547 +1,191 @@
-# Ant Design Pro Cheatsheet
+# explorer-web 工程结构速查表
 
-[![GitHub](https://img.shields.io/badge/GitHub-ant--design%2Fant--design--pro-181717?logo=github)](https://github.com/ant-design/ant-design-pro) [![Stars](https://img.shields.io/github/stars/ant-design/ant-design-pro?style=social)](https://github.com/ant-design/ant-design-pro) [![Version](https://img.shields.io/github/package-json/v/ant-design/ant-design-pro)](https://github.com/ant-design/ant-design-pro/releases) [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org/) [![React Review](https://react.review/api/badge/ant-design/ant-design-pro)](https://react.review/repo/ant-design/ant-design-pro)
+> 本文档分析工程内**每个目录与文件的功能及存在必要性**，同时渲染在欢迎页。
+> 技术栈：React 19 · antd 6 · Umi Max 4 · utoopack（Turbopack）· Tailwind CSS v4 · Biome · vitest
+> 环境要求：**Node ≥ 22**（`.nvmrc` 已声明）。启动：`npm start`（端口 8000），Mock 登录账号 `admin` / `ant.design`
 
-![Ant Design Pro](https://mdn.alipayobjects.com/huamei_fkc4p0/afts/img/A*EX3ISYC2ghEAAAAAddAAAAgAeobDAQ/original)
+**必要性图例**
 
-## 🎉 v6 新特性
+| 标记 | 含义 |
+| --- | --- |
+| ✅ 必要 | 框架运行 / 构建 / 测试必需，删除即坏 |
+| 🔧 工程基建 | 质量与效率工具，建议保留 |
+| 📦 示例参考 | 脚手架演示代码，正式开发时可删可换 |
+| ⚠️ 待调整 | 接入 FastAPI 后端时需要修改 |
 
-- **React 19 + antd 6 + Umi Max 4**：全面升级到最新技术栈，utoopack（Turbopack）构建
-- **样式重构**：Less → Tailwind CSS v4 + antd-style + CSS Modules，启用 CSS 变量主题
-- **React Query**：从 useRequest 迁移到 @tanstack/react-query
-- **Biome**：替代 ESLint + Prettier，统一 lint 和格式化
-- **更多**：路由预加载、骨架屏 Loading、Cheatsheet 速查文档、moment → dayjs、Class → 函数式组件
-
-→ [查看完整更新日志](https://github.com/ant-design/ant-design-pro/releases/tag/v6.0.0)
-
-## 快速开始
-
-**创建项目：**
-
-```bash
-git clone --depth 1 https://github.com/ant-design/ant-design-pro.git my-project
-cd my-project
-npm install
-```
-
-**目录结构：**
+## 目录总览
 
 ```
-├── config/           # 配置文件（路由、代理、主题）
-│   ├── config.ts     # 主配置
-│   ├── routes.ts     # 路由配置
-│   ├── defaultSettings.ts  # 布局主题设置
-│   └── proxy.ts      # 开发代理配置
-├── mock/             # Mock 数据
-├── src/
-│   ├── components/   # 公共组件
-│   ├── models/       # 全局数据模型
-│   ├── services/     # API 服务层
-│   ├── utils/        # 工具函数
-│   ├── access.ts     # 权限定义
-│   └── app.tsx       # 运行时配置
-├── docs/             # 项目文档
-└── types/            # 类型声明
+explorer-web/
+├── config/           构建与运行配置
+├── docs/             项目文档（本文档）
+├── mock/             开发期 Mock 接口
+├── public/           原样拷贝的静态资源
+├── src/              应用源码
+├── tests/            测试基础设施
+├── .claude/skills/   Claude Code 技能
+├── .github/          CI 与依赖自动更新
+└── .husky/           Git 钩子
 ```
 
-**常用命令：**
+> `node_modules/`、`dist/`、`src/.umi/`、`.turbopack/` 为生成物，不入库，详见文末。
 
-| 命令 | 说明 |
-|------|------|
-| `npm start` | 启动开发服务器（UMI_ENV=dev，带 Mock） |
-| `npm run dev` | 启动开发服务器（UMI_ENV=dev，无 Mock） |
-| `npm run start:no-mock` | 无 Mock 启动 |
-| `npm run start:pre` | 预发布环境启动 |
-| `npm run start:test` | 测试环境启动 |
-| `npm run build` | 构建生产产物 |
-| `npm run preview` | 预览已构建产物（需先 `npm run build`，端口 8000） |
-| `npm run preview:build` | 构建并本地预览（端口 8000） |
-| `npm run analyze` | 构建产物体积分析 |
-| `npm run lint` | 代码检查（Biome + TypeScript） |
+## 一、根目录文件
+
+| 文件 | 功能 | 必要性 |
+| --- | --- | --- |
+| `package.json` | 依赖清单与 npm 脚本（见下表） | ✅ |
+| `package-lock.json` | 依赖版本锁定，保证可复现安装（本项目用 npm，不用 yarn/pnpm） | ✅ |
+| `tsconfig.json` | TypeScript 编译配置（strict 模式） | ✅ |
+| `vitest.config.ts` | 测试配置：happy-dom 环境、`@`/`@root`/`@@` 路径别名、v8 覆盖率 | ✅ |
+| `biome.json` | Biome lint + 格式化规则。**本项目唯一 linter**，无 ESLint/Prettier | ✅ |
+| `tailwind.config.js` | Tailwind 内容扫描路径（`src/**/*.tsx`） | ✅ |
+| `tailwind.css` | Tailwind 入口，由 `src/global.tsx` 导入生效 | ✅ |
+| `README.md` | 项目说明（当前为脚手架原版内容，可改写为业务说明） | 📦 |
+| `CLAUDE.md` | AI 协作约定：命令、红线规则、架构要点 | 🔧 |
+| `LICENSE` | MIT 许可（Alipay.inc 版权）。MIT 要求衍生项目保留原版权声明，建议保留 | ✅ |
+| `doctor.config.json` | react-doctor 检查规则（配合 `npm run doctor`） | 🔧 |
+| `.npmrc` | `legacy-peer-deps=true`，规避 npm peer 依赖冲突 | ✅ |
+| `.nvmrc` | 声明 Node 22，`nvm use` 自动读取 | ✅ |
+| `.editorconfig` | 跨编辑器的基础格式约定 | 🔧 |
+| `.gitignore` | 忽略生成物与本地文件 | ✅ |
+| `.commitlintrc.js` | commitlint：提交信息必须符合 Conventional Commits（`feat:`/`fix:`/`chore:`…） | 🔧 |
+| `.lintstagedrc` | lint-staged：提交时对暂存文件执行 `biome check --write` | 🔧 |
+
+**package.json 常用脚本**
+
+| 脚本 | 说明 |
+| --- | --- |
+| `npm start` | 启动开发服务器（UMI_ENV=dev，带 Mock，端口 8000） |
+| `npm run dev` | 不带 Mock 启动 |
+| `npm run build` | 构建生产产物（utoopack） |
+| `npm run preview:build` | 构建并本地预览 |
+| `npm run lint` | Biome lint + tsc 类型检查 |
 | `npm run biome` | Biome 自动修复 |
-| `npm test` | 运行测试 |
-| `npm run test:coverage` | 测试覆盖率 |
-| `npm run tsc` | 类型检查（不生成文件） |
-| `npm run openapi` | 根据 OpenAPI 生成 API 代码 |
-
-> 💡 `UMI_ENV` 用于切换环境配置，对应 `config/proxy.ts` 中的不同代理规则。
-
-**构建工具：** 本项目使用 [utoopack](https://github.com/utooland/utoo)（基于 Turbopack 的新一代打包器）作为默认构建工具，通过 `config/config.ts` 中的 `utoopack` 字段配置。utoopack 兼容 Webpack 配置格式，支持 `module.rules` 配置自定义加载器。
-
-→ 更多内容见 [umi 入门指南](https://umijs.org/docs/guides/getting-started)、[utoo 文档](https://utoo.land)
-
-## 路由与菜单
-
-**路由配置** 位于 `config/routes.ts`：
-
-```ts
-// File: config/routes.ts
-export default [
-  {
-    path: '/welcome',
-    name: '欢迎',        // 菜单显示文案
-    icon: 'home',
-    component: './Welcome',
-  },
-  {
-    path: '/admin',
-    name: 'admin',
-    icon: 'crown',
-    access: 'canAdmin',  // 路由级权限控制
-    routes: [...],
-  },
-  { path: '/', redirect: '/welcome' },
-  { component: '404', path: './*' },
-];
-```
-
-**路由导航：**
-
-```tsx
-import { useNavigate, useParams, useLocation } from '@umijs/max';
-
-const navigate = useNavigate();
-navigate('/welcome');         // 跳转
-navigate(-1);                 // 后退
-
-const { id } = useParams();   // 获取动态参数 /user/:id
-const location = useLocation(); // 当前路由信息
-```
-
-**菜单与权限联动：** 路由配置中 `access` 字段控制菜单可见性，未授权路由不会出现在菜单中。
-
-> 💡 `name` 字段直接作为菜单显示文案（本项目已移除国际化，无需翻译文件）。
-
-→ 更多内容见 [umi 路由文档](https://umijs.org/docs/guides/routes)、[Umi Max 布局与菜单](https://umijs.org/docs/max/layout-menu)
-
-## 布局
-
-**ProLayout 配置** 位于 `config/defaultSettings.ts`：
-
-```ts
-// File: config/defaultSettings.ts
-export default {
-  navTheme: 'light',               // 导航主题：light / dark
-  colorPrimary: '#1890ff',         // 主题色
-  layout: 'mix',                   // 布局模式：side / top / mix
-  contentWidth: 'Fluid',           // 内容宽度：Fluid / Fixed
-  fixedHeader: false,              // 固定顶部导航
-  fixSiderbar: true,               // 固定侧边栏
-  colorWeak: false,                // 色弱模式
-  title: 'Ant Design Pro',         // 站点标题
-  logo: 'https://...',             // Logo URL
-  iconfontUrl: '',                 // 图标字体 URL
-  token: {},                       // ProLayout token，用于细粒度样式定制
-};
-```
-
-**布局模式：**
-- `side` — 左侧导航
-- `top` — 顶部导航
-- `mix` — 顶部 + 侧边混合导航
-
-**页面容器：**
-
-```tsx
-import { PageContainer } from '@ant-design/pro-components';
-
-const Page = () => (
-  <PageContainer
-    header={{ title: '页面标题' }}
-    content="页面描述"
-  >
-    {/* 页面内容 */}
-  </PageContainer>
-);
-```
-
-**自定义区域：** 右上角 `src/components/RightContent`，底部 `src/components/Footer`。
-
-→ 更多内容见 [Umi Max 布局与菜单](https://umijs.org/docs/max/layout-menu)
-
-## 数据流
-
-**useModel — 轻量全局状态：** 在 `src/models/` 下创建文件即自动注册：
-
-```ts
-// File: src/models/counter.ts
-import { useState } from 'react';
-
-export default function useCounter() {
-  const [count, setCount] = useState(0);
-  const increment = () => setCount(c => c + 1);
-  return { count, increment };
-}
-```
-
-```tsx
-// 任意组件中使用
-import { useModel } from '@umijs/max';
-
-const { count, increment } = useModel('counter');
-```
-
-**useRequest — 数据请求：**
-
-```tsx
-import { useRequest } from '@umijs/max';
-
-const { data, loading, error } = useRequest(getUserInfo);
-```
-
-**React Query — 服务端状态管理：**
-
-```tsx
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-
-// 查询
-const { data, isLoading } = useQuery({
-  queryKey: ['user', id],
-  queryFn: () => getUser(id),
-});
-
-// 变更
-const mutation = useMutation({
-  mutationFn: updateUser,
-  onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['user'] });
-  },
-});
-```
-
-**初始状态 — getInitialState：** 在 `src/app.tsx` 中定义，全局可访问：
-
-```tsx
-// File: src/app.tsx
-export async function getInitialState() {
-  const currentUser = await fetchUserInfo();
-  return { currentUser };
-}
-
-// 组件中使用
-import { useModel } from '@umijs/max';
-const { initialState } = useModel('@@initialState');
-```
-
-> 💡 `getInitialState` 在应用启动时执行一次，适合获取全局信息（如用户身份、权限）。
-
-→ 更多内容见 [Umi Max 数据流](https://umijs.org/docs/max/data-flow)
-
-## 请求
-
-**请求配置** 位于 `src/app.tsx`：
-
-```ts
-// File: src/app.tsx
-export const request: RequestConfig = {
-  baseURL: 'https://api.example.com',
-  timeout: 10000,
-  requestInterceptors: [],   // 请求拦截器
-  responseInterceptors: [],  // 响应拦截器
-};
-```
-
-**错误处理** 位于 `src/requestErrorConfig.ts`，可自定义错误码映射和提示逻辑。
-
-**使用请求：**
-
-```tsx
-import { request } from '@umijs/max';
-
-// GET
-const data = await request('/api/users', { params: { page: 1 } });
-
-// POST
-await request('/api/users', { method: 'POST', data: { name: 'test' } });
-```
-
-**OpenAPI 代码生成：**
-
-```bash
-npm run openapi
-```
-
-根据 `config/oneapi.json` 自动生成 `src/services/` 下的 API 调用代码。
-
-> 💡 生成后的代码直接用 `import { request } from '@umijs/max'` 发起请求，无需手动封装。
-
-→ 更多内容见 [Umi Max 请求](https://umijs.org/docs/max/request)
-
-## 权限
-
-**定义权限** 在 `src/access.ts`：
-
-```ts
-// File: src/access.ts
-export default function access(initialState: { currentUser?: API.CurrentUser }) {
-  const { currentUser } = initialState;
-  return {
-    canAdmin: currentUser?.access === 'admin',
-    canUser: !!currentUser,
-  };
-}
-```
-
-**路由级权限：** 在路由配置中添加 `access` 字段：
-
-```ts
-{ path: '/admin', access: 'canAdmin' }
-```
-
-**组件级权限：**
-
-```tsx
-import { Access, useAccess } from '@umijs/max';
-
-// 声明式
-<Access accessible={access.canAdmin}>
-  <AdminPanel />
-</Access>
-
-// 命令式
-const access = useAccess();
-if (access.canAdmin) { /* ... */ }
-```
-
-→ 更多内容见 [Umi Max 权限](https://umijs.org/docs/max/access)
-
-## 国际化
-
-本项目**已移除国际化**：所有文案（菜单名、页面提示、错误信息等）直接硬编码为中文，无需维护翻译文件。
-
-- 路由的 `name` 字段就是菜单显示的中文文案
-- 不要重新引入 `formatMessage`、`useIntl`、`src/locales` 等用法
-
-→ 如确需多语言，参考 [Umi Max 国际化](https://umijs.org/docs/max/i18n) 自行搭建
-
-## 样式
-
-**CSS Modules：** 文件命名为 `*.module.less` 或 `*.module.css`：
-
-```css
-/* example.module.less */
-.container { padding: 24px; }
-.title { font-size: 16px; }
-```
-
-```tsx
-import styles from './example.module.less';
-<div className={styles.container} />
-```
-
-**antd-style（CSS-in-JS）：**
-
-```tsx
-import { createStyles } from 'antd-style';
-
-const useStyles = createStyles(({ token, css }) => ({
-  card: css`
-    background: ${token.colorBgContainer};
-    border-radius: ${token.borderRadiusLG}px;
-  `,
-}));
-
-const { styles } = useStyles();
-<div className={styles.card} />
-```
-
-**Tailwind CSS（v4）：** 直接在 className 中使用：
-
-```tsx
-<div className="flex items-center gap-4 p-6 rounded-lg bg-white dark:bg-[#141414]" />
-```
-
-**动态主题：** 在 `config/config.ts` 的 `antd` 配置中设置：
-
-```ts
-antd: {
-  configProvider: {
-    theme: {
-      token: {
-        colorPrimary: '#1890ff',
-        borderRadius: 6,
-      },
-    },
-  },
-},
-```
-
-开发环境可通过右下角 SettingDrawer 实时切换主题。
-
-> 💡 三种样式方案可以共存：Tailwind 适合布局、CSS Modules 适合组件样式、antd-style 适合需要消费主题 token 的场景。
-
-→ 更多内容见 [umi 样式文档](https://umijs.org/docs/guides/styling)、[Umi Max antd 动态主题](https://umijs.org/docs/max/antd#动态切换全局配置)
-
-## 测试 & 调试
-
-**Jest 测试：**
-
-```bash
-npm test                    # 运行所有测试
-npm run test:coverage       # 带覆盖率报告
-npm run test:update         # 更新快照
-```
-
-测试文件放在对应组件目录下，命名为 `*.test.ts(x)`。
-
-**Mock 数据：** 在 `mock/` 目录下创建文件：
-
-```ts
-// File: mock/user.ts
-export default {
-  'GET /api/currentUser': { name: 'Serati Ma', access: 'admin' },
-  'POST /api/login': (req, res) => { res.end('ok'); },
-};
-```
-
-Umi 自动注册 mock，开发模式下生效。
-
-**代理配置** 位于 `config/proxy.ts`：
-
-```ts
-// File: config/proxy.ts
-export default {
-  dev: {
-    '/api/': {
-      target: 'http://localhost:8080',
-      changeOrigin: true,
-    },
-  },
-};
-```
-
-> 💡 用 `MOCK=none` 启动可跳过 Mock，直接代理到后端：`npm run start:no-mock`。
-
-→ 更多内容见 [umi 测试](https://umijs.org/docs/guides/test)、[umi Mock](https://umijs.org/docs/guides/mock)
-
-## FAQ
-
-**Q: 如何关闭 Mock？**
-`npm run start:no-mock` 或 `cross-env MOCK=none max dev`
-
-**Q: 如何修改主题色？**
-修改 `config/defaultSettings.ts` 的 `colorPrimary`，开发时可用 SettingDrawer 实时调整。
-
-**Q: 如何添加新页面？**
-1. 在 `src/pages/` 下创建组件 2. 在 `config/routes.ts` 添加路由（`name` 即菜单中文文案）
-
-**Q: 如何添加全局状态？**
-在 `src/models/` 下创建文件，导出自定义 Hook，组件中通过 `useModel('文件名')` 使用。
-
-**Q: 如何升级项目？**
-先将 pro-upgrade skill 安装到项目中：
-```bash
-npx skills add ant-design/ant-design-pro
-```
-然后在项目根目录用 Claude Code 运行 `/pro-upgrade`，AI 会自动对比最新模板并辅助完成升级（依赖、配置、代码模式等），遇到冲突时会保守处理并询问确认。如使用其他 AI 助手，可将 `.claude/skills/pro-upgrade/SKILL.md` 中的内容提供给它。
-
-**Q: 如何部署？**
-`npm run build` 生成 `dist/` 目录，部署到任意静态服务器。配置 `publicPath` 处理非根目录部署。
-
-**Q: 如何使用 OpenAPI 代码生成？**
-1. 在 `config/config.ts` 配置 `openAPI` 2. 运行 `npm run openapi` 3. 自动生成 `src/services/` 下的代码
-
-→ 更多内容见 [umi FAQ](https://umijs.org/docs/introduce/faq)
-
-## 常见任务
-
-### 添加新页面
-
-```bash
-# 1. 创建页面组件
-#    文件路径：src/pages/my-page/index.tsx
-
-# 2. 在路由配置中注册（name 即菜单中文文案）
-#    文件路径：config/routes.ts
-#    { path: '/my-page', name: '我的页面', icon: 'file', component: './my-page' }
-```
-
-### 添加全局状态
-
-```bash
-# 1. 创建 model 文件（文件名即 model key）
-#    文件路径：src/models/myModel.ts
-#    导出自定义 Hook：export default function useMyModel() { ... }
-
-# 2. 在组件中使用
-#    import { useModel } from '@umijs/max';
-#    const { data } = useModel('myModel');  // 'myModel' 对应文件名
-```
-
-### 添加 Mock 接口
-
-```bash
-# 全局 Mock：mock/api.ts（匹配所有环境）
-# 页面级 Mock：src/pages/my-page/_mock.ts（Umi 自动发现）
-
-# Mock 格式：
-# export default { 'GET /api/my-data': { data: [] } }
-```
-
-### 生成 API 服务代码
-
-```bash
-# 1. 编辑 OpenAPI 配置：config/oneapi.json
-# 2. 运行生成命令（覆盖 src/services/ant-design-pro/）
-npm run openapi
-# 3. 不要手动编辑生成代码，改 oneapi.json 重新生成
-```
-
-## AI Skills（Claude Code）
-
-本项目内置两个 [Claude Code Skills](https://docs.anthropic.com/en/docs/claude-code/skills)（位于 `.claude/skills/`）：
-
-### `/pro-upgrade` — 项目升级助手
-
-自动升级到最新 Ant Design Pro 版本。对比最新模板差异，合并框架变更并保留业务代码。
-
-```bash
-# 在 Claude Code 中直接运行：
-/pro-upgrade
-```
-
-执行流程：
-1. 克隆最新 Pro 模板
-2. 将文件分类为框架文件和业务文件
-3. 合并依赖更新、配置变更和代码模式迁移
-4. 运行 `npx antd lint` 检查 antd 相关问题
-5. 通过 `npm run lint && npm run build` 验证
-
-### `/antd` — Ant Design CLI 助手
-
-查询 antd 组件 API、调试问题、检查废弃用法、辅助版本迁移 — 基于 `@ant-design/cli`，离线元数据，无需网络。
-
-```bash
-# 在 Claude Code 中直接运行：
-/antd
-```
-
-常用命令：
-- `npx antd info <Component>` — props、类型、版本信息
-- `npx antd demo <Component> <demo>` — 可运行的代码示例
-- `npx antd lint ./src` — 检查废弃或有问题的用法
-- `npx antd migrate <from> <to>` — 版本迁移清单
-- `npx antd doc <Component>` — 完整组件文档
-
-### 安装与更新
-
-> 💡 如果你的项目是从本仓库克隆的，这些 skill 已经内置，无需额外安装。
-
-获取最新 skill 定义（或将其添加到已有项目）：
-
-```bash
-npx skills add ant-design/ant-design-pro
-```
-
-如使用其他 AI 助手（Cursor 等），可将 `.claude/skills/pro-upgrade/SKILL.md` 或 `.claude/skills/antd/SKILL.md` 的内容提供给它。
-
-## 注意事项
-
-- **`src/services/ant-design-pro/`** 为自动生成代码，禁止手动编辑。修改 `config/oneapi.json` 后执行 `npm run openapi` 重新生成
-- **`.umi` 临时目录**：`src/.umi` 由 Umi 自动生成，遇到异常可删除后重启开发服务器
-- **Biome 代替 ESLint**：项目使用 Biome 进行 lint 和格式化，不要安装 ESLint 或 Prettier 插件
-- **Commit 规范**：必须遵循 [Conventional Commits](https://www.conventionalcommits.org/)，如 `feat:`, `fix:`, `chore:` 等
-- **`npx antd lint ./src`**：提交前必须零错误零警告
-- **Mock 优先级**：`mock/` 目录为全局 Mock，`src/pages/**/_mock.ts` 为页面级 Mock，两者都会被 Umi 自动注册
-- **样式优先级**：Tailwind（布局）> antd-style（主题 token）> CSS Modules（组件样式）> Less（仅遗留全局样式）
-- **路径别名**：`@/*` → `./src/*`，`@@/*` → `./src/.umi/*`
+| `npm run tsc` | 仅类型检查 |
+| `npm test` / `test:coverage` | 运行测试 / 覆盖率 |
+| `npm run openapi` | 按 `config/oneapi.json` 生成 API 代码到 `src/services/` |
+| `npm run doctor` | react-doctor 代码体检 |
+| `npm run analyze` | 构建产物体积分析 |
+
+> ⚠️ **提交代码前先 `nvm use 22`**：lint-staged 需要 Node ≥ 20，默认 Node 18 会让 pre-commit 钩子崩溃。
+
+## 二、config/ — 构建与运行配置
+
+| 文件 | 功能 | 必要性 |
+| --- | --- | --- |
+| `config.ts` | defineConfig 主配置：mock、openAPI、tailwindcss、utoopack（含 `.md` 加载规则）、exportStatic 静态化、define 注入版本号 | ✅ |
+| `routes.ts` | 声明式路由表。`name` 即菜单中文文案，`access` 字段控制菜单可见性，`layout: false` 的路由脱离 ProLayout | ✅ |
+| `defaultSettings.ts` | ProLayout 布局设置：`layout: 'mix'` + `splitMenus: true` —— 顶部横向一级菜单、左侧二级菜单的关键配置 | ✅ |
+| `proxy.ts` | 开发环境代理。test 环境已预留 FastAPI 地址占位（`localhost:8001`，TODO） | ⚠️ |
+| `oneapi.json` | OpenAPI 契约，`npm run openapi` 据此生成 `src/services/ant-design-pro/` | ⚠️ 接 FastAPI 后替换为自己的契约 |
+| `md-raw-loader.cjs` | utoopack 自定义加载器：把 `.md` 文件导入为字符串。**欢迎页渲染本文档依赖它** | ✅ |
+
+## 三、src/ — 应用源码
+
+### 约定文件（Umi 自动识别）
+
+| 文件 | 功能 | 必要性 |
+| --- | --- | --- |
+| `app.tsx` | 运行时配置：`getInitialState`（登录态获取、失效跳登录）、ProLayout 运行时配置（菜单渲染、头像、页脚、SettingDrawer）、`request` 的 baseURL（**当前为空 + TODO，接 FastAPI 后配置**） | ✅ |
+| `access.ts` | 权限定义：`canAdmin = currentUser.access === 'admin'` | ✅ |
+| `global.tsx` | 全局副作用入口，目前导入 Tailwind | ✅ |
+| `global.less` | 全局样式（umi 自动加载）：AlibabaSans 字体、html/body 基础样式 | ✅ |
+| `loading.tsx` | 路由懒加载时的骨架屏 | ✅ |
+| `requestErrorConfig.ts` | 统一请求错误处理：登录失效跳转、网络/超时/业务错误中文提示 | ✅ |
+| `typings.d.ts` | 静态资源模块声明（`*.md`/`*.css`…）与 `__APP_VERSION__` 等全局常量类型 | ✅ |
+
+### pages/ — 页面
+
+| 路径 | 功能 | 必要性 |
+| --- | --- | --- |
+| `Welcome.tsx` + 两个 css | 首页：信息卡 + 渲染本文档（XMarkdown + highlight.js） | 📦 可替换为业务首页 |
+| `Admin.tsx` | 权限示例页（`access: canAdmin`），同时演示左侧二级菜单 | 📦 参考完可删 |
+| `table-list/` | ProTable 标准参考：查询表格 + 新建/编辑弹窗，`index.test.tsx` 附测试 | 📦 参考完可删 |
+| `user/login/` | 登录页（Helmet 标题、登录后重定向） | ✅ |
+| `exception/404/` | 404 兜底页（路由 catch-all 指向） | ✅ |
+
+### components/ — 公共组件
+
+| 组件 | 功能 | 必要性 |
+| --- | --- | --- |
+| `ErrorBoundary/` | 全局错误边界（rootContainer 与 ProLayout 双挂载），chunk 加载失败时给中文提示 | ✅ |
+| `HeaderDropdown/` | 头部下拉菜单容器 | ✅ Avatar/Version 依赖 |
+| `RightContent/AvatarDropdown.tsx` | 右上角头像菜单（含退出登录） | ✅ |
+| `RightContent/DocLink.tsx` | 头部文档外链图标（脚手架宣传位） | 📦 可删 |
+| `RightContent/VersionDropdown.tsx` | 头部版本切换下拉（宣传位） | 📦 可删 |
+| `Footer/` | 页脚 | 📦 可换成自己的 |
+| `OfflineBanner/` | 浏览器断网全局提示条 | 🔧 |
+| `index.ts` | 组件统一出口（barrel） | ✅ |
+
+### services/ — API 服务层
+
+| 路径 | 功能 | 必要性 |
+| --- | --- | --- |
+| `services/ant-design-pro/` | `npm run openapi` 自动生成（api.ts / login.ts / typings.d.ts）。**禁止手改**；其中 notices 等端点已无页面使用 | ⚠️ 接 FastAPI 后用新契约重新生成 |
+
+### 测试文件（与源码同目录）
+
+`access.test.ts`、`app.test.tsx`、`requestErrorConfig.test.ts`、`table-list/index.test.tsx` —— 共 4 个文件 32 个用例 ✅
+
+## 四、mock/ — 开发期 Mock
+
+| 文件 | 功能 | 必要性 |
+| --- | --- | --- |
+| `user.ts` | 登录 / 当前用户 / 登出，及 401/403/404/500 错误模拟端点 | ✅ 开发期 |
+| `listTableList.ts` | `/api/rule` 表格 CRUD（table-list 页数据源） | ✅ 开发期 |
+| `utils.ts` | 公共数据：defaultUser、waitTime | ✅ 开发期 |
+
+> 整体定位：接入 FastAPI 后按接口逐个退役 ⚠️。页面级 Mock 放 `src/pages/**/_mock.ts`，Umi 自动注册。
+
+## 五、public/ — 静态资源（构建时原样拷贝）
+
+| 文件 | 功能 | 必要性 |
+| --- | --- | --- |
+| `favicon.ico` | 站点图标 | ✅ |
+| `logo.svg` | 登录页 Logo | ✅ |
+| `scripts/loading.js` | 首屏白屏占位动画（`config.ts` head 注入，早于 React 挂载执行） | ✅ |
+
+## 六、tests/ — 测试基础设施
+
+| 文件 | 功能 | 必要性 |
+| --- | --- | --- |
+| `setupTests.ts` | vitest 全局 setup：localStorage / Worker / MessageChannel / matchMedia / ResizeObserver 等 browser API mock | ✅ |
+
+## 七、工程化目录
+
+| 目录 | 功能 | 必要性 |
+| --- | --- | --- |
+| `.github/workflows/ci.yml` | push / PR 时跑 Biome lint + tsc（Node 22），推 GitHub 后生效 | 🔧 |
+| `.github/dependabot.yml` | npm 依赖日检 + GitHub Actions 周检，自动提升级 PR | 🔧 |
+| `.husky/pre-commit` | 提交前触发 lint-staged（Biome 检查暂存文件） | 🔧 |
+| `.husky/commit-msg` | 提交信息校验（commitlint） | 🔧 |
+| `.claude/skills/antd/` | Claude Code 技能：`npx antd info <Component>` 查组件 API（写 antd 代码前必查） | 🔧 |
+| `.claude/skills/pro-upgrade/` | Claude Code 技能：`/pro-upgrade` 对比最新脚手架并辅助升级 | 🔧 |
+| `docs/cheatsheet.md` | 本文档 | ✅ |
+
+## 八、生成物（不入库，可随时删除重建）
+
+| 目录 | 说明 |
+| --- | --- |
+| `node_modules/` | 依赖安装目录，`npm install` 重建 |
+| `dist/` | 构建产物，`npm run build` 重建 |
+| `src/.umi/` | Umi 临时生成代码。**dev server 行为异常时删除它并重启** |
+| `.turbopack/` | utoopack 持久化缓存。进程被强杀后可能损坏（报 `PersistedCode::to_code was canceled`），删除后重启会全量重建 |
+
+## 九、接入 FastAPI 后端前的待办清单
+
+1. **`config/oneapi.json`** —— 替换为 FastAPI 的 OpenAPI 契约（FastAPI 自带 `/openapi.json`），然后 `npm run openapi` 重新生成 `src/services/`
+2. **`src/app.tsx`** —— 配置 `request.baseURL`（当前为空字符串 + TODO）
+3. **`config/proxy.ts`** —— 取消 dev 代理注释，指向本地 FastAPI（占位 `http://localhost:8001`）
+4. **`mock/`** —— 后端接口就绪后按页面逐个退役
+5. （可选）删除示例页：`Admin.tsx`、`table-list/`；`Welcome` 替换为业务首页（连带 `docs/cheatsheet.md` 与 `config/md-raw-loader.cjs` 一并处理）
+6. （可选）`README.md` 改写为业务项目说明
+
+## 十、日常开发约定（红线）
+
+- **禁止手改 `src/services/ant-design-pro/`** —— 自动生成，改契约后重新生成
+- **写 antd 代码前先 `npx antd info <Component>`** —— 不要凭记忆猜 API
+- **提交前**：`npm run lint` 与 `npx antd lint ./src` 零错误；Conventional Commits 格式；**Node 22 下提交**
+- **样式优先级**：Tailwind（布局）→ antd-style（主题 token）→ CSS Modules → Less（仅遗留全局）
+- **文案直接写中文** —— 本项目已移除国际化，不要重新引入 `formatMessage` / `src/locales`
