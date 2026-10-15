@@ -1,7 +1,7 @@
 import { PageContainer } from '@ant-design/pro-components';
 import XMarkdown from '@ant-design/x-markdown';
 import '@ant-design/x-markdown/es/XMarkdown/index.css';
-import zhCN from '@root/docs/cheatsheet.zh-CN.md';
+import cheatsheet from '@root/docs/cheatsheet.md';
 import { useModel } from '@umijs/max';
 import { Card } from 'antd';
 import hljs from 'highlight.js';
@@ -144,7 +144,7 @@ const Welcome: React.FC = () => {
         <div className="min-w-0 md:flex-[2] welcome-markdown">
           <Card>
             <XMarkdown components={mdComponents} config={mdConfig}>
-              {zhCN}
+              {cheatsheet}
             </XMarkdown>
           </Card>
         </div>
