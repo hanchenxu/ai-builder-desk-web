@@ -62,7 +62,7 @@ explorer-web/
 | `npm run biome` | Biome 自动修复 |
 | `npm run tsc` | 仅类型检查 |
 | `npm test` / `test:coverage` | 运行测试 / 覆盖率 |
-| `npm run openapi` | 按 `config/oneapi.json` 生成 API 代码到 `src/services/` |
+| `npm run openapi` | 按 `config/oneapi.json`（后端 OpenAPI 快照）生成服务层到 `src/services/explorer-backend/` |
 | `npm run doctor` | react-doctor 代码体检 |
 | `npm run analyze` | 构建产物体积分析 |
 
@@ -76,7 +76,7 @@ explorer-web/
 | `routes.ts` | 声明式路由表。`name` 即菜单中文文案，`access` 字段控制菜单可见性，`layout: false` 的路由脱离 ProLayout | ✅ |
 | `defaultSettings.ts` | ProLayout 布局设置：`layout: 'mix'` + `splitMenus: true` —— 顶部横向一级菜单、左侧二级菜单的关键配置 | ✅ |
 | `proxy.ts` | 开发环境代理：`/api/**` → FastAPI 后端 `localhost:8002`。**不能用 8001**：dev server 跑在 8000 时 utoopack 会占用 8001 作内部端口 | ✅ |
-| `oneapi.json` | OpenAPI 契约，`npm run openapi` 据此生成 `src/services/ant-design-pro/`。**⚠️ 契约已与实际接口偏离，当前勿重新生成**（见文末待办） | ⚠️ |
+| `oneapi.json` | OpenAPI 契约快照，来自 FastAPI 后端的 `/openapi.json`，`npm run openapi` 据此生成 `src/services/explorer-backend/`。后端接口变更后需重新导出（见第八节流程） | ✅ |
 | `md-raw-loader.cjs` | utoopack 自定义加载器：把 `.md` 文件导入为字符串。**欢迎页渲染本文档依赖它** | ✅ |
 
 ## 三、src/ — 应用源码
@@ -120,7 +120,7 @@ explorer-web/
 
 | 路径 | 功能 | 必要性 |
 | --- | --- | --- |
-| `services/ant-design-pro/` | `npm run openapi` 自动生成（api.ts / login.ts / typings.d.ts）。**禁止手改，且当前勿重新生成**——契约已偏离实际接口（见文末待办）；notices 等端点已无页面使用 | ⚠️ |
+| `services/explorer-backend/` | `npm run openapi` 自动生成（user.ts / rule.ts / health.ts + typings.d.ts，按后端 `tags` 分文件、`operation_id` 定函数名）。**禁止手改**，目录名由 `config.ts` 的 `openAPI.projectName` 指定，语义为"调用的后端" | ✅ |
 
 ### 测试文件（与源码同目录）
 
@@ -161,24 +161,35 @@ explorer-web/
 | `src/.umi/` | Umi 临时生成代码。**dev server 行为异常时删除它并重启** |
 | `.turbopack/` | utoopack 持久化缓存。进程被强杀后可能损坏（报 `PersistedCode::to_code was canceled`），删除后重启会全量重建 |
 
-## 八、FastAPI 后端接入状态与遗留事项
+## 八、FastAPI 后端接入与 OpenAPI 契约链路
 
 已接入 `../explorer-backend`（FastAPI，端口 **8002**，JSON 文件存储，账号 `admin`/`user`，密码 `ant.design`）：
 
 - ✅ `config/proxy.ts`：dev 代理 `/api/**` → `http://localhost:8002`
 - ✅ token 鉴权闭环：登录页存 `localStorage` → `requestErrorConfig.ts` 拦截器附加 `Authorization: Bearer` → 退出登录清理
 - ✅ `mock/` 目录与 `dev`/`start:*` 系列冗余脚本已删除，`npm start` 即连后端
-- ✅ 修复模板遗留 bug：CreateForm / UpdateForm / 批量删除的调用签名与服务层不匹配（此前发送畸形请求体）
+- ✅ 后端接口已 REST 化：`GET/POST /api/rule`、`PUT/DELETE /api/rule/{key}`（原 POST + `method` 字段方案废弃；批量删除为前端 `Promise.all` 逐条并发）
+- ✅ 契约驱动闭环：FastAPI `/openapi.json` 快照 → `config/oneapi.json` → `npm run openapi` → `src/services/explorer-backend/`，页面零手写请求代码
+- ✅ `package.json` 的 `name` 已改为 `explorer-web`；服务层目录名经 `config.ts` 的 `openAPI.projectName` 显式指定为 `explorer-backend`
 
-遗留事项：
+**后端接口变更后的同步流程**（契约唯一真相源在后端）：
 
-1. **`config/oneapi.json` 契约与实际接口不符** —— 它声明 `PUT`/`DELETE /api/rule`，而真实接口是 `POST /api/rule` + 请求体 `method` 字段区分动作（一个路径无法声明三个 POST，契约文件天然表达不了）。**当前运行 `npm run openapi` 会生成结构不同且与运行时不符的代码**（函数被拆到 login.ts/rule.ts、方法变更），破坏现有页面。正确路径：先把后端接口 REST 化（PUT/DELETE 真实生效），再以 FastAPI 自带的 `/openapi.json` 为契约重新生成服务层，并同步修改页面调用
-2. （可选）删除示例页：`Admin.tsx`、`table-list/`；`Welcome` 替换为业务首页（连带 `docs/cheatsheet.md` 与 `config/md-raw-loader.cjs` 一并处理）
-3. （可选）`README.md` 改写为业务项目说明（现为脚手架原版，其中“Mock 数据”特性描述已过时）
+```bash
+# 1. 后端改完 schemas.py / 路由后，导出契约快照
+curl -s http://127.0.0.1:8002/openapi.json > config/oneapi.json
+# 2. 重新生成服务层（旧目录会被清空重建）
+npm run openapi
+# 3. 按编译报错适配页面调用，跑 npm run lint + vitest 验证
+```
+
+遗留事项（可选）：
+
+1. 删除示例页：`Admin.tsx`、`table-list/`；`Welcome` 替换为业务首页（连带 `docs/cheatsheet.md` 与 `config/md-raw-loader.cjs` 一并处理）
+2. `README.md` 改写为业务项目说明（现为脚手架原版，其中”Mock 数据”特性描述已过时）
 
 ## 九、日常开发约定（红线）
 
-- **禁止手改 `src/services/ant-design-pro/`，当前也勿运行 `npm run openapi`** —— 契约已偏离实际接口，重新生成会产出破坏性代码（见第八节遗留事项）
+- **禁止手改 `src/services/explorer-backend/`** —— 自动生成物。契约变更走第八节流程（后端导出快照 → `npm run openapi` → 适配页面），不要绕过生成器直接改文件
 - **写 antd 代码前先 `npx antd info <Component>`** —— 不要凭记忆猜 API
 - **提交前**：`npm run lint` 与 `npx antd lint ./src` 零错误；Conventional Commits 格式；**Node 22 下提交**
 - **样式优先级**：Tailwind（布局）→ antd-style（主题 token）→ CSS Modules → Less（仅遗留全局）

@@ -17,8 +17,7 @@ import { Alert, App, Button, Tabs } from 'antd';
 import { createStyles } from 'antd-style';
 import React, { startTransition, useState } from 'react';
 import { Footer } from '@/components';
-import { login } from '@/services/ant-design-pro/api';
-import { getFakeCaptcha } from '@/services/ant-design-pro/login';
+import { getFakeCaptcha, login } from '@/services/explorer-backend/user';
 import Settings from '../../../../config/defaultSettings';
 
 /**
@@ -112,7 +111,10 @@ const LoginMessage: React.FC<{
 };
 
 const Login: React.FC = () => {
-  const [userLoginState, setUserLoginState] = useState<API.LoginResult>({});
+  // 登录失败提示状态，仅有部分字段（status/type），故用 Partial
+  const [userLoginState, setUserLoginState] = useState<
+    Partial<API.LoginResult>
+  >({});
   const [type, setType] = useState<string>('account');
   const { initialState, setInitialState } = useModel('@@initialState');
   const { styles } = useStyles();
@@ -135,11 +137,9 @@ const Login: React.FC = () => {
       // 登录
       const msg = await login({ ...values, type });
       if (msg.status === 'ok') {
-        // FastAPI 后端（explorer-backend）返回登录凭证；mock 时代无此字段，
-        // 服务层按新契约重新生成前，先以交叉类型补充声明
-        const { token } = msg as API.LoginResult & { token?: string };
-        if (token) {
-          localStorage.setItem('token', token);
+        // 后端签发的登录凭证，供请求拦截器附加 Authorization: Bearer
+        if (msg.token) {
+          localStorage.setItem('token', msg.token);
         }
         const defaultLoginSuccessMessage = '登录成功！';
         message.success(defaultLoginSuccessMessage);

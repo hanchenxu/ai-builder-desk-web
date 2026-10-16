@@ -192,6 +192,9 @@ export default defineConfig({
       // 或者使用在线的版本
       // schemaPath: "https://gw.alipayobjects.com/os/antfincdn/M%24jrzTTYJN/oneapi.json"
       schemaPath: join(__dirname, 'oneapi.json'),
+      // 生成目录名：默认取 package.json 的 name，这里显式指向后端仓库，
+      // 服务层落在 src/services/explorer-backend/，语义为"调用哪个后端"
+      projectName: 'explorer-backend',
       mock: false,
     },
   ],

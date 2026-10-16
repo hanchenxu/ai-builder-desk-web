@@ -9,7 +9,7 @@ describe('access', () => {
         name: 'Admin User',
         avatar: 'https://example.com/avatar.png',
         access: 'admin',
-      },
+      } as API.CurrentUser,
     };
 
     const result = access(initialState);
@@ -24,7 +24,7 @@ describe('access', () => {
         name: 'Regular User',
         avatar: 'https://example.com/avatar.png',
         access: 'user',
-      },
+      } as API.CurrentUser,
     };
 
     const result = access(initialState);
@@ -38,7 +38,7 @@ describe('access', () => {
         userid: '3',
         name: 'Guest User',
         avatar: 'https://example.com/avatar.png',
-      },
+      } as API.CurrentUser,
     };
 
     const result = access(initialState);

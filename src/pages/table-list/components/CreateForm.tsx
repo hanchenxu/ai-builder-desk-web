@@ -8,7 +8,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, message } from 'antd';
 import type { FC } from 'react';
-import { addRule } from '@/services/ant-design-pro/api';
+import { createRule } from '@/services/explorer-backend/rule';
 
 interface CreateFormProps {
   reload?: ActionType['reload'];
@@ -21,7 +21,7 @@ const CreateForm: FC<CreateFormProps> = (props) => {
   const queryClient = useQueryClient();
 
   const { mutateAsync: run, isPending: loading } = useMutation({
-    mutationFn: addRule,
+    mutationFn: createRule,
     onSuccess: () => {
       messageApi.success('Added successfully');
       queryClient.invalidateQueries({ queryKey: ['rule'] });
@@ -46,8 +46,7 @@ const CreateForm: FC<CreateFormProps> = (props) => {
         modalProps={{ okButtonProps: { loading } }}
         onFinish={async (value) => {
           try {
-            // addRule 会把 options 展开进请求体（method: 'post'），这里直接传表单值
-            await run(value as API.RuleListItem);
+            await run(value as API.RuleBody);
             return true;
           } catch {
             return false;

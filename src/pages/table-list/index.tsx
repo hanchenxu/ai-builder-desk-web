@@ -12,7 +12,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Drawer, type FormInstance, Input, message } from 'antd';
 import React, { useCallback, useRef, useState } from 'react';
-import { removeRule, rule } from '@/services/ant-design-pro/api';
+import { listRule, removeRule } from '@/services/explorer-backend/rule';
 import CreateForm from './components/CreateForm';
 import UpdateForm from './components/UpdateForm';
 
@@ -27,7 +27,9 @@ const TableList: React.FC = () => {
   const [messageApi, contextHolder] = message.useMessage();
 
   const { mutate: delRun, isPending: loading } = useMutation({
-    mutationFn: removeRule,
+    // REST 化后为单条删除端点，批量删除逐条并发调用
+    mutationFn: async (keys: number[]) =>
+      Promise.all(keys.map((key) => removeRule({ key }))),
     onSuccess: () => {
       setSelectedRows([]);
       actionRef.current?.reloadAndRest?.();
@@ -152,10 +154,7 @@ const TableList: React.FC = () => {
         return;
       }
 
-      // removeRule 会把 options 展开进请求体（method: 'delete'），key 直接传数组
-      await delRun({
-        key: selectedRows.map((row) => row.key),
-      });
+      await delRun(selectedRows.map((row) => row.key));
     },
     [delRun, messageApi.warning],
   );
@@ -163,7 +162,7 @@ const TableList: React.FC = () => {
   return (
     <PageContainer>
       {contextHolder}
-      <ProTable<API.RuleListItem, API.PageParams>
+      <ProTable<API.RuleListItem, API.listRuleParams>
         headerTitle={'查询表格'}
         actionRef={actionRef}
         rowKey="key"
@@ -173,7 +172,7 @@ const TableList: React.FC = () => {
         toolBarRender={() => [
           <CreateForm key="create" reload={actionRef.current?.reload} />,
         ]}
-        request={rule}
+        request={listRule}
         columns={columns}
         rowSelection={{
           onChange: (_, selectedRows) => {

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as api from '@/services/ant-design-pro/api';
+import * as api from '@/services/explorer-backend/rule';
 
 // Mock ProComponents before importing component
 vi.mock('@ant-design/pro-components', () => ({
@@ -68,10 +68,10 @@ vi.mock('antd', async () => {
   };
 });
 
-vi.mock('@/services/ant-design-pro/api', () => ({
-  rule: vi.fn(),
+vi.mock('@/services/explorer-backend/rule', () => ({
+  listRule: vi.fn(),
   removeRule: vi.fn(),
-  addRule: vi.fn(),
+  createRule: vi.fn(),
   updateRule: vi.fn(),
 }));
 
@@ -98,10 +98,12 @@ describe('TableList', () => {
     vi.clearAllMocks();
 
     // Mock rule API to return empty data
-    vi.mocked(api.rule).mockResolvedValue({
+    vi.mocked(api.listRule).mockResolvedValue({
       data: [],
       total: 0,
       success: true,
+      pageSize: 10,
+      current: 1,
     });
   });
 
@@ -138,7 +140,7 @@ describe('TableList', () => {
 
   it('should render table after data loading', async () => {
     const mockRemoveRule = vi.mocked(api.removeRule);
-    mockRemoveRule.mockResolvedValue({ success: true });
+    mockRemoveRule.mockResolvedValue(undefined);
 
     render(
       <QueryClientProvider client={queryClient}>
@@ -152,10 +154,12 @@ describe('TableList', () => {
   });
 
   it('should call rule API on mount', async () => {
-    vi.mocked(api.rule).mockResolvedValue({
+    vi.mocked(api.listRule).mockResolvedValue({
       data: [],
       total: 0,
       success: true,
+      pageSize: 10,
+      current: 1,
     });
 
     render(
@@ -165,7 +169,7 @@ describe('TableList', () => {
     );
 
     await waitFor(() => {
-      expect(api.rule).toHaveBeenCalled();
+      expect(api.listRule).toHaveBeenCalled();
     });
   });
 });

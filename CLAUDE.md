@@ -8,11 +8,11 @@ Ant Design Pro — React enterprise boilerplate on Umi Max v4, antd v6, ProCompo
 
 `npm start` (dev, port 8000, `/api/**` proxied to the FastAPI backend on 8002), `npm run build` (utoopack), `npm run lint` (Biome+tsc), `npm run test` (vitest), `npx antd lint ./src` (antd-specific checks).
 
-Other: `npm run openapi` (regenerate `src/services/`), `npm run biome` (auto-fix), `npm run tsc` (type-check only).
+Other: `npm run openapi` (regenerate `src/services/explorer-backend/` from the OpenAPI snapshot in `config/oneapi.json`), `npm run biome` (auto-fix), `npm run tsc` (type-check only).
 
 ## Critical Rules
 
-- **Never edit `src/services/ant-design-pro/`** — auto-generated. **Do NOT run `npm run openapi` either**: `config/oneapi.json` declares PUT/DELETE while the real API uses POST + `method` field, so regenerating would emit divergent, broken service code. Rewrite the contract first (see cheatsheet 待办)
+- **Never hand-edit `src/services/explorer-backend/`** — auto-generated from `config/oneapi.json` (snapshot of the FastAPI backend's `/openapi.json`; directory name set via `openAPI.projectName` in `config/config.ts`). Contract changes: export the snapshot → `npm run openapi` → adapt pages to compile errors. Batch delete = `Promise.all` over per-item DELETE (no batch endpoint)
 - **Biome only** — no ESLint, no Prettier. Both `npm run lint` and `npx antd lint ./src` must pass before commit
 - **Always `npx antd info <Component>` before writing antd code** — don't guess APIs from memory
 - **Conventional commits** required (commitlint enforced)

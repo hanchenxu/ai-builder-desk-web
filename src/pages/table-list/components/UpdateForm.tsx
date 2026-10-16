@@ -9,7 +9,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Modal, message } from 'antd';
 import React, { cloneElement, useCallback, useState } from 'react';
-import { updateRule } from '@/services/ant-design-pro/api';
+import { updateRule } from '@/services/explorer-backend/rule';
 
 type UpdateFormProps = {
   trigger?: React.ReactElement<any>;
@@ -26,7 +26,9 @@ const UpdateForm: React.FC<UpdateFormProps> = (props) => {
   const [messageApi, contextHolder] = message.useMessage();
 
   const { mutateAsync: run } = useMutation({
-    mutationFn: updateRule,
+    // REST 化后为 PUT /api/rule/{key}：路径参数与请求体打包成单个 mutation 变量
+    mutationFn: (vars: { key: number; body: API.RuleBody }) =>
+      updateRule({ key: vars.key }, vars.body),
     onSuccess: () => {
       messageApi.success('Configuration is successful');
       queryClient.invalidateQueries({ queryKey: ['rule'] });
@@ -47,9 +49,11 @@ const UpdateForm: React.FC<UpdateFormProps> = (props) => {
 
   const onFinish = useCallback(
     async (formValues?: any) => {
-      // updateRule 会把 options 展开进请求体（method: 'update'），
-      // 以行数据（含 key）为底、表单值覆盖 name/desc
-      await run({ ...values, ...formValues });
+      // 表单值取 name/desc 作为请求体（其余步骤字段不参与 REST 契约）
+      await run({
+        key: values.key as number,
+        body: { name: formValues?.name, desc: formValues?.desc },
+      });
       onCancel();
     },
     [onCancel, run, values],
