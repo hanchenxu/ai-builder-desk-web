@@ -85,7 +85,7 @@ explorer-web/
 
 | 文件 | 功能 | 必要性 |
 | --- | --- | --- |
-| `app.tsx` | 运行时配置：`getInitialState`（登录态获取、失效跳登录）、ProLayout 运行时配置（菜单渲染、头像、页脚、SettingDrawer）、`request` 的 baseURL（空串：开发经代理同源，后端独立部署时再按环境配置） | ✅ |
+| `app.tsx` | 运行时配置：`getInitialState`（登录态获取、失效跳登录）、ProLayout 运行时配置（菜单渲染、头像、页脚）、`request` 的 baseURL（空串：开发经代理同源，后端独立部署时再按环境配置） | ✅ |
 | `access.ts` | 权限定义：`canAdmin = currentUser.access === 'admin'` | ✅ |
 | `global.tsx` | 全局副作用入口，目前导入 Tailwind | ✅ |
 | `global.less` | 全局样式（umi 自动加载）：AlibabaSans 字体、html/body 基础样式 | ✅ |

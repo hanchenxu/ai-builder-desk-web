@@ -18,22 +18,6 @@ interface InfoCardProps {
   href: string;
 }
 
-const InfoCard: React.FC<InfoCardProps> = ({ title, index, desc, href }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={title}>
-    <Card hoverable size="small">
-      <div className="flex items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#1677ff] text-base font-bold text-white">
-          {index}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="mb-1 mt-0 text-sm font-semibold">{title}</h4>
-          <p className="mb-0 line-clamp-2 text-xs text-zinc-500">{desc}</p>
-        </div>
-      </div>
-    </Card>
-  </a>
-);
-
 // XMarkdown Renderer passes class names via non-standard props
 interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
   tag?: string;
@@ -103,27 +87,6 @@ const mdConfig = {
   },
 };
 
-const infoCards = [
-  {
-    index: 1,
-    href: 'https://umijs.org/docs/introduce/introduce',
-    title: '了解 umi',
-    desc: 'umi 是一个可扩展的企业级前端应用框架，以路由为基础，支持配置式路由和约定式路由。',
-  },
-  {
-    index: 2,
-    href: 'https://ant.design',
-    title: '了解 Ant Design',
-    desc: 'antd 是基于 Ant Design 设计体系的 React UI 组件库，主要用于研发企业级中后台产品。',
-  },
-  {
-    index: 3,
-    href: 'https://procomponents.ant.design',
-    title: '了解 Pro Components',
-    desc: 'ProComponents 是基于 Ant Design 的高抽象模板组件，以一个组件就是一个页面为开发理念。',
-  },
-] as const;
-
 const Welcome: React.FC = () => {
   const { initialState } = useModel('@@initialState');
   const isDark = initialState?.settings?.navTheme === 'realDark';
@@ -147,17 +110,6 @@ const Welcome: React.FC = () => {
               {cheatsheet}
             </XMarkdown>
           </Card>
-        </div>
-        <div className="flex flex-1 flex-col gap-4">
-          {infoCards.map((card) => (
-            <InfoCard
-              key={card.href}
-              index={card.index}
-              href={card.href}
-              title={card.title}
-              desc={card.desc}
-            />
-          ))}
         </div>
       </div>
     </PageContainer>

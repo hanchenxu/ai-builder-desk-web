@@ -30,9 +30,7 @@ vi.mock('@/components', () => ({
   OfflineBanner: () => null,
 }));
 
-vi.mock('@ant-design/pro-components', () => ({
-  SettingDrawer: () => null,
-}));
+vi.mock('@ant-design/pro-components', () => ({}));
 
 vi.mock('@ant-design/icons', () => ({
   LinkOutlined: () => null,
@@ -72,7 +70,6 @@ describe('app getInitialState', () => {
       name: 'Test User',
       access: 'admin',
     });
-    expect(state.settingDrawerOpen).toBe(false);
     expect(state.fetchUserInfo).toBeDefined();
   });
 
