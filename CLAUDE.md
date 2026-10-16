@@ -25,7 +25,7 @@ Other: `npm run openapi` (regenerate `src/services/explorer-backend/` from the O
 
 **Convention files** (`src/`): `app.tsx` (runtime config + `getInitialState`), `access.ts` (permissions), `global.tsx` (side effects), `loading.tsx`, `typings.d.ts`.
 
-**Auth**: token-based against the FastAPI backend. Login page stores the token in `localStorage`; `src/requestErrorConfig.ts` interceptor attaches `Authorization: Bearer`; logout (AvatarDropdown) clears it. `getInitialState()` → `GET /api/currentUser`; 401 → redirect login. `access.ts`: `canAdmin = currentUser.access === 'admin'`. Backend creds: `admin`/`ant.design` or `user`/`ant.design` (backend dir `../explorer-backend`, JSON-file storage).
+**Auth**: token-based against the FastAPI backend. Login page stores the token in `localStorage`; `src/requestErrorConfig.ts` interceptor attaches `Authorization: Bearer`; logout (AvatarDropdown) clears it. `getInitialState()` → `GET /api/currentUser`. **Unified envelope (方案 B)**: every response is HTTP 200 + `{code, message, data}`; the response interceptor throws `BizError` when `code !== 0`, and `errorHandler` dispatches by code (40100 → clear token + redirect login; others → toast). Callers that handle errors themselves pass `skipErrorHandler: true`. Error codes live in `../explorer-backend/app/exceptions.py` — keep both ends in sync. Backend creds: `admin`/`ant.design` or `user`/`ant.design` (backend dir `../explorer-backend`, JSON-file storage).
 
 **State**: `useModel('filename')` for global hooks (`src/models/`). `useModel('@@initialState')` for currentUser/settings. ProTable `request` prop for most data loading. `@tanstack/react-query` for complex server state.
 

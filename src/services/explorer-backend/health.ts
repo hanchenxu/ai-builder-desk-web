@@ -3,8 +3,8 @@
 import { request } from "@umijs/max";
 
 /** Health GET /api/health */
-export async function healthApiHealthGet(options?: { [key: string]: any }) {
-  return request<Record<string, any>>("/api/health", {
+export async function health(options?: { [key: string]: any }) {
+  return request<API.HealthResponse>("/api/health", {
     method: "GET",
     ...(options || {}),
   });

@@ -172,7 +172,19 @@ const TableList: React.FC = () => {
         toolBarRender={() => [
           <CreateForm key="create" reload={actionRef.current?.reload} />,
         ]}
-        request={listRule}
+        request={async (params) => {
+          // 后端统一包络（code/message/data），ProTable 需要 {data, success} 结构
+          const res = await listRule(params);
+          return (
+            res.data ?? {
+              data: [],
+              total: 0,
+              success: true,
+              pageSize: params.pageSize ?? 10,
+              current: params.current ?? 1,
+            }
+          );
+        }}
         columns={columns}
         rowSelection={{
           onChange: (_, selectedRows) => {

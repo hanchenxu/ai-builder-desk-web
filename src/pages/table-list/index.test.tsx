@@ -97,13 +97,11 @@ describe('TableList', () => {
     });
     vi.clearAllMocks();
 
-    // Mock rule API to return empty data
+    // Mock rule API to return empty data（统一包络格式）
     vi.mocked(api.listRule).mockResolvedValue({
-      data: [],
-      total: 0,
-      success: true,
-      pageSize: 10,
-      current: 1,
+      code: 0,
+      message: 'ok',
+      data: { data: [], total: 0, success: true, pageSize: 10, current: 1 },
     });
   });
 
@@ -140,7 +138,7 @@ describe('TableList', () => {
 
   it('should render table after data loading', async () => {
     const mockRemoveRule = vi.mocked(api.removeRule);
-    mockRemoveRule.mockResolvedValue(undefined);
+    mockRemoveRule.mockResolvedValue({ code: 0, message: 'ok', data: null });
 
     render(
       <QueryClientProvider client={queryClient}>
@@ -155,11 +153,9 @@ describe('TableList', () => {
 
   it('should call rule API on mount', async () => {
     vi.mocked(api.listRule).mockResolvedValue({
-      data: [],
-      total: 0,
-      success: true,
-      pageSize: 10,
-      current: 1,
+      code: 0,
+      message: 'ok',
+      data: { data: [], total: 0, success: true, pageSize: 10, current: 1 },
     });
 
     render(

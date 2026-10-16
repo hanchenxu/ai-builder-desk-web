@@ -40,7 +40,8 @@ export async function getInitialState(): Promise<{
       const msg = await queryCurrentUser({
         skipErrorHandler: true,
       });
-      return msg.data;
+      // 包络 data 为 null（理论上 code=0 不会）时归一成 undefined
+      return msg.data ?? undefined;
     } catch (_error) {
       const { pathname, search, hash } = history.location;
       history.replace(

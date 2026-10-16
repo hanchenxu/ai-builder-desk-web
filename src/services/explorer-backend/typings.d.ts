@@ -1,4 +1,13 @@
 declare namespace API {
+  type CaptchaResponse = {
+    /** Code */
+    code?: number;
+    /** Message */
+    message?: string;
+    /** Data */
+    data?: string | null;
+  };
+
   type CurrentUser = {
     /** Name */
     name: string;
@@ -32,14 +41,34 @@ declare namespace API {
   };
 
   type CurrentUserResponse = {
-    /** Success */
-    success: boolean;
-    data: CurrentUser;
+    /** Code */
+    code?: number;
+    /** Message */
+    message?: string;
+    data?: CurrentUser | null;
+  };
+
+  type EmptyResponse = {
+    /** Code */
+    code?: number;
+    /** Message */
+    message?: string;
+    /** Data */
+    data?: Record<string, any> | null;
   };
 
   type Geographic = {
     province: Region;
     city: Region;
+  };
+
+  type HealthResponse = {
+    /** Code */
+    code?: number;
+    /** Message */
+    message?: string;
+    /** Data */
+    data?: Record<string, any> | null;
   };
 
   type HTTPValidationError = {
@@ -64,9 +93,15 @@ declare namespace API {
     type?: string | null;
   };
 
+  type LoginResponse = {
+    /** Code */
+    code?: number;
+    /** Message */
+    message?: string;
+    data?: LoginResult | null;
+  };
+
   type LoginResult = {
-    /** Status */
-    status: string;
     /** Type */
     type?: string | null;
     /** Currentauthority */
@@ -76,10 +111,12 @@ declare namespace API {
   };
 
   type OutLoginResponse = {
+    /** Code */
+    code?: number;
+    /** Message */
+    message?: string;
     /** Data */
-    data: Record<string, any>;
-    /** Success */
-    success: boolean;
+    data?: Record<string, any> | null;
   };
 
   type Region = {
@@ -98,6 +135,14 @@ declare namespace API {
     name: string;
     /** Desc */
     desc: string;
+  };
+
+  type RuleItemResponse = {
+    /** Code */
+    code?: number;
+    /** Message */
+    message?: string;
+    data?: RuleListItem | null;
   };
 
   type RuleList = {
@@ -138,6 +183,14 @@ declare namespace API {
     createdAt: string;
     /** Progress */
     progress: number;
+  };
+
+  type RuleListResponse = {
+    /** Code */
+    code?: number;
+    /** Message */
+    message?: string;
+    data?: RuleList | null;
   };
 
   type TagItem = {

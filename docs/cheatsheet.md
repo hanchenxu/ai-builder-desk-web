@@ -90,7 +90,7 @@ explorer-web/
 | `global.tsx` | 全局副作用入口，目前导入 Tailwind | ✅ |
 | `global.less` | 全局样式（umi 自动加载）：AlibabaSans 字体、html/body 基础样式 | ✅ |
 | `loading.tsx` | 路由懒加载时的骨架屏 | ✅ |
-| `requestErrorConfig.ts` | 统一请求错误处理 + **token 拦截器**（从 localStorage 取凭证附加 `Authorization: Bearer`）、登录失效跳转、网络/超时/业务错误中文提示 | ✅ |
+| `requestErrorConfig.ts` | **统一包络预处理收口点**：响应拦截器按 `code !== 0` 抛 BizError；errorHandler 分流（40100 清 token 跳登录、其余 toast message）+ 请求拦截器附加 `Authorization: Bearer`。需要自行处理错误的调用传 `skipErrorHandler: true` | ✅ |
 | `typings.d.ts` | 静态资源模块声明（`*.md`/`*.css`…）与 `__APP_VERSION__` 等全局常量类型 | ✅ |
 
 ### pages/ — 页面
@@ -169,6 +169,8 @@ explorer-web/
 - ✅ token 鉴权闭环：登录页存 `localStorage` → `requestErrorConfig.ts` 拦截器附加 `Authorization: Bearer` → 退出登录清理
 - ✅ `mock/` 目录与 `dev`/`start:*` 系列冗余脚本已删除，`npm start` 即连后端
 - ✅ 后端接口已 REST 化：`GET/POST /api/rule`、`PUT/DELETE /api/rule/{key}`（原 POST + `method` 字段方案废弃；批量删除为前端 `Promise.all` 逐条并发）
+- ✅ 统一响应包络（方案 B）：所有响应恒 HTTP 200 + `{code, message, data}`，`code !== 0` 即业务错误；错误码与后端 `app/exceptions.py` 对齐（40100 未登录、40101 登录失败、40401 规则不存在、42200 参数校验…）
+- ✅ 前端预处理收口：响应拦截器抛 BizError → errorHandler 按码分流（40100 清凭证跳登录页、其余 toast）；登录页 40101 内联展示（`skipErrorHandler: true`）
 - ✅ 契约驱动闭环：FastAPI `/openapi.json` 快照 → `config/oneapi.json` → `npm run openapi` → `src/services/explorer-backend/`，页面零手写请求代码
 - ✅ `package.json` 的 `name` 已改为 `explorer-web`；服务层目录名经 `config.ts` 的 `openAPI.projectName` 显式指定为 `explorer-backend`
 

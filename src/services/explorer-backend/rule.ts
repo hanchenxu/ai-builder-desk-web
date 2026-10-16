@@ -8,7 +8,7 @@ export async function listRule(
   params: API.listRuleParams,
   options?: { [key: string]: any }
 ) {
-  return request<API.RuleList>("/api/rule", {
+  return request<API.RuleListResponse>("/api/rule", {
     method: "GET",
     params: {
       // current has a default value: 1
@@ -27,7 +27,7 @@ export async function createRule(
   body: API.RuleBody,
   options?: { [key: string]: any }
 ) {
-  return request<API.RuleListItem>("/api/rule", {
+  return request<API.RuleItemResponse>("/api/rule", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -45,7 +45,7 @@ export async function updateRule(
   options?: { [key: string]: any }
 ) {
   const { key: param0, ...queryParams } = params;
-  return request<API.RuleListItem>(`/api/rule/${param0}`, {
+  return request<API.RuleItemResponse>(`/api/rule/${param0}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -63,7 +63,7 @@ export async function removeRule(
   options?: { [key: string]: any }
 ) {
   const { key: param0, ...queryParams } = params;
-  return request<any>(`/api/rule/${param0}`, {
+  return request<API.EmptyResponse>(`/api/rule/${param0}`, {
     method: "DELETE",
     params: { ...queryParams },
     ...(options || {}),

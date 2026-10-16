@@ -111,10 +111,11 @@ const LoginMessage: React.FC<{
 };
 
 const Login: React.FC = () => {
-  // 登录失败提示状态，仅有部分字段（status/type），故用 Partial
-  const [userLoginState, setUserLoginState] = useState<
-    Partial<API.LoginResult>
-  >({});
+  // 登录失败的内联提示状态（包络错误由 catch 分支写入）
+  const [userLoginState, setUserLoginState] = useState<{
+    status?: string;
+    type?: string;
+  }>({});
   const [type, setType] = useState<string>('account');
   const { initialState, setInitialState } = useModel('@@initialState');
   const { styles } = useStyles();
@@ -134,24 +135,26 @@ const Login: React.FC = () => {
 
   const handleSubmit = async (values: API.LoginParams) => {
     try {
-      // 登录
-      const msg = await login({ ...values, type });
-      if (msg.status === 'ok') {
-        // 后端签发的登录凭证，供请求拦截器附加 Authorization: Bearer
-        if (msg.token) {
-          localStorage.setItem('token', msg.token);
-        }
-        const defaultLoginSuccessMessage = '登录成功！';
-        message.success(defaultLoginSuccessMessage);
-        await fetchUserInfo();
-        const urlParams = new URL(window.location.href).searchParams;
-        const redirectUrl = getSafeRedirectUrl(urlParams.get('redirect'));
-        window.location.href = redirectUrl;
+      // 包络 code 非 0 时响应拦截器抛错；登录失败（40101）由本页内联展示，
+      // 跳过全局错误处理
+      const res = await login({ ...values, type }, { skipErrorHandler: true });
+      // 后端签发的登录凭证，供请求拦截器附加 Authorization: Bearer
+      if (res.data?.token) {
+        localStorage.setItem('token', res.data.token);
+      }
+      const defaultLoginSuccessMessage = '登录成功！';
+      message.success(defaultLoginSuccessMessage);
+      await fetchUserInfo();
+      const urlParams = new URL(window.location.href).searchParams;
+      const redirectUrl = getSafeRedirectUrl(urlParams.get('redirect'));
+      window.location.href = redirectUrl;
+    } catch (error) {
+      const err = error as { info?: { code?: number } };
+      if (err?.info?.code === 40101) {
+        // 账号密码/验证码错误在表单上方内联提示，不弹全局 toast
+        setUserLoginState({ status: 'error', type });
         return;
       }
-      // 如果失败去设置用户错误信息
-      setUserLoginState(msg);
-    } catch {
       const defaultLoginFailureMessage = '登录失败，请重试！';
       message.error(defaultLoginFailureMessage);
     }

@@ -15,7 +15,7 @@ export async function login(
   body: API.LoginParams,
   options?: { [key: string]: any }
 ) {
-  return request<API.LoginResult>("/api/login/account", {
+  return request<API.LoginResponse>("/api/login/account", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -27,7 +27,7 @@ export async function login(
 
 /** Captcha 演示验证码；前端只做真值判断，展示文案写死了 1234。 GET /api/login/captcha */
 export async function getFakeCaptcha(options?: { [key: string]: any }) {
-  return request<string>("/api/login/captcha", {
+  return request<API.CaptchaResponse>("/api/login/captcha", {
     method: "GET",
     ...(options || {}),
   });
