@@ -16,7 +16,6 @@ import {
   ErrorBoundary,
   Footer,
   OfflineBanner,
-  VersionDropdown,
 } from '@/components';
 import { currentUser as queryCurrentUser } from '@/services/explorer-backend/user';
 import defaultSettings from '../config/defaultSettings';
@@ -89,7 +88,7 @@ export const layout: RunTimeLayoutConfig = ({
       return dom;
     },
     actionsRender: () => {
-      return [<DocLink key="doc" />, <VersionDropdown key="version" />];
+      return [<DocLink key="doc" />];
     },
     avatarProps: {
       src: initialState?.currentUser?.avatar,

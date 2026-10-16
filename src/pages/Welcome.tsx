@@ -132,8 +132,8 @@ const Welcome: React.FC = () => {
     <PageContainer
       title={
         <>
-          欢迎使用 Ant Design Pro{' '}
-          <span className="welcome-gradient-title">V6</span> 🎉
+          欢迎使用 Explorer <span className="welcome-gradient-title">V6</span>{' '}
+          🎉
         </>
       }
     >

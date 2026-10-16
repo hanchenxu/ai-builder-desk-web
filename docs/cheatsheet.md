@@ -111,7 +111,6 @@ explorer-web/
 | `HeaderDropdown/` | 头部下拉菜单容器 | ✅ Avatar/Version 依赖 |
 | `RightContent/AvatarDropdown.tsx` | 右上角头像菜单（含退出登录） | ✅ |
 | `RightContent/DocLink.tsx` | 头部文档外链图标（脚手架宣传位） | 📦 可删 |
-| `RightContent/VersionDropdown.tsx` | 头部版本切换下拉（宣传位） | 📦 可删 |
 | `Footer/` | 页脚 | 📦 可换成自己的 |
 | `OfflineBanner/` | 浏览器断网全局提示条 | 🔧 |
 | `index.ts` | 组件统一出口（barrel） | ✅ |
