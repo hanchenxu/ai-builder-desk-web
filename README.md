@@ -1,114 +1,73 @@
-<h1 align="center">Ant Design Pro</h1>
+# explorer-web
 
-<div align="center">
+explorer 项目的前端应用：基于 Ant Design Pro v6 脚手架的中后台系统，对接独立的 FastAPI 后端（[`../explorer-backend`](../explorer-backend)）。
 
-开箱即用的中台前端/设计解决方案。
+- **技术栈**：React 19 · antd 6 · Umi Max 4 · utoopack（Turbopack）· Tailwind CSS v4 · Biome · vitest
+- **环境要求**：Node ≥ 22（`.nvmrc` 已声明）；npm（package-lock.json）
 
-[![CI](https://github.com/ant-design/ant-design-pro/actions/workflows/ci.yml/badge.svg)](https://github.com/ant-design/ant-design-pro/actions/workflows/ci.yml)
-[![GitHub release](https://img.shields.io/github/v/release/ant-design/ant-design-pro.svg)](https://github.com/ant-design/ant-design-pro/releases)
-[![Build With Utoo](https://img.shields.io/badge/build%20with-utoo-028fe4.svg)](https://utoo.land)
-[![Build With Umi](https://img.shields.io/badge/build%20with-umi-028fe4.svg)](https://umijs.org/)
-[![Checked with Biome](https://img.shields.io/badge/Checked_with-Biome-60a5fa?style=flat&logo=biome)](https://biomejs.dev)
-[![Ant Design](https://badgen.net/badge/icon/Ant%20Design?icon=https://gw.alipayobjects.com/zos/antfincdn/Pp4WPgVDB3/KDpgvguMpGfqaHPjicRK.svg&label)](https://ant.design/)
-
-![](https://github.com/user-attachments/assets/fde29061-3d9a-4397-8ac2-397b0e033ef5)
-
-</div>
-
-- 预览：https://preview.pro.ant.design
-- 使用文档：[docs/cheatsheet.md](./docs/cheatsheet.md)
-- 更新日志: https://github.com/ant-design/ant-design-pro/releases
-- 常见问题：[docs/cheatsheet.md#faq](./docs/cheatsheet.md#faq)
-- **v6 正式发布！** — [查看 v6 更新内容](https://github.com/ant-design/ant-design-pro/releases/tag/v6.0.0)
-
-## 特性
-
-- :bulb: **TypeScript**: 应用程序级 JavaScript 的语言
-- :scroll: **区块**: 通过区块模板快速构建页面
-- :gem: **优雅美观**：基于 [Ant Design 6](https://ant.design/) 体系精心设计
-- :triangular_ruler: **常见设计模式**：提炼自中后台应用的典型页面和场景
-- :rocket: **最新技术栈**：使用 React 19/[Umi Max 4](https://umijs.org/)/[antd 6](https://ant.design/)/[utoopack](https://utoo.land) 等前端前沿技术开发
-- :iphone: **响应式**：针对不同屏幕大小设计
-- :art: **主题**：基于 [Tailwind CSS v4](https://tailwindcss.com/) + [antd-style](https://github.com/ant-design/antd-style) 的可配置主题满足多样化品牌诉求
-- :gear: **最佳实践**：良好的工程实践助您持续产出高质量代码
-- :1234: **Mock 数据**：实用的本地数据调试方案
-- :white_check_mark: **UI 测试**：自动化测试保障前端产品质量
-
-## 模板
-
-```
-- 欢迎页
-- 管理页（权限示例）
-  - 二级管理页
-- 查询表格（ProTable 示例）
-- 登录页
-- 404
-```
-
-## 使用
-
-### 开始使用
-
-克隆或下载本项目到本地：
+## 快速开始
 
 ```bash
-git clone --depth=1 https://github.com/ant-design/ant-design-pro.git myapp
-cd myapp
-```
+# 1. 启动后端（explorer-backend/，端口 8002）
+uv run uvicorn app.main:app --reload --port 8002
 
-### 安装依赖
-
-```bash
+# 2. 启动前端（explorer-web/，端口 8000）
 npm install
-```
-
-### 开发
-
-```bash
 npm start
 ```
 
-### 构建
+打开 http://localhost:8000 ，演示账号 `admin` / `ant.design`（admin 权限）或 `user` / `ant.design`。
+
+> 后端端口固定 8002：dev server 跑在 8000 时，utoopack 会占用 8001 作内部端口。
+> `config/proxy.ts` 已把 `/api/**` 代理到 `http://localhost:8002`。
+
+## 与后端的契约链路
+
+服务层由 OpenAPI 契约自动生成，**不要手改** `src/services/explorer-backend/`：
 
 ```bash
-npm run build
+# 后端接口/模型变更后，同步契约快照并重新生成
+curl -s http://127.0.0.1:8002/openapi.json > config/oneapi.json
+npm run openapi        # 重新生成 src/services/explorer-backend/
+# 然后按编译报错适配页面，npm run lint + npm test 验证
 ```
 
-更多信息请参考 [使用文档](./docs/cheatsheet.md)。
+目录名 `explorer-backend` 由 `config/config.ts` 的 `openAPI.projectName` 指定，语义为"调用的后端"。
+
+## 统一响应包络与错误处理
+
+后端所有响应恒为 HTTP 200 + `{code, message, data}`，`code !== 0` 即业务错误。
+前端收口点在 `src/requestErrorConfig.ts`：响应拦截器按 code 抛错，errorHandler 分流处理
+（40100 清 token 跳登录页，其余 toast 中文提示）；页面需自行处理错误时传 `skipErrorHandler: true`
+（如登录页对 40101 做表单内联提示）。错误码定义见后端 `app/exceptions.py`，两端保持对齐。
+
+## 常用脚本
+
+| 脚本 | 说明 |
+| --- | --- |
+| `npm start` | 开发服务器（8000，`/api/**` 代理到 8002） |
+| `npm run build` | 构建生产产物 |
+| `npm run lint` | Biome lint + tsc 类型检查 |
+| `npm test` / `npm run test:coverage` | 单元测试 / 覆盖率 |
+| `npm run openapi` | 按契约快照生成服务层 |
+| `npm run biome` / `npm run tsc` | 自动修复 / 仅类型检查 |
+
+提交约定：Conventional Commits（commitlint 校验）；提交前 `npm run lint` 与 `npx antd lint ./src` 零错误。
+
+## 文档
+
+- [docs/cheatsheet.md](./docs/cheatsheet.md) — 工程结构速查表（每个目录/文件的用途与必要性，欢迎页也渲染它）
+- [CLAUDE.md](./CLAUDE.md) — AI 协作约定（命令、红线规则、架构要点）
 
 ## AI Skills（Claude Code）
 
-本项目内置了两个 [Claude Code Skills](https://docs.anthropic.com/en/docs/claude-code/skills)，位于 `.claude/skills/` 目录下：
+内置两个 Claude Code Skills（`.claude/skills/`）：
 
-| Skill | 触发词 | 说明 |
-|---|---|---|
-| `/pro-upgrade` | "升级"、"upgrade pro"、"update to latest" | 自动升级到最新 Ant Design Pro 版本。对比最新模板差异，合并框架变更并保留业务代码。 |
-| `/antd` | antd 相关代码或问题 | 查询 antd 组件 API、props、token、demo；检查废弃用法；跨版本迁移 — 基于 `@ant-design/cli`。 |
-
-**在 Claude Code 中使用：**
-
-```bash
-# 升级项目到最新 Pro 版本
-/pro-upgrade
-
-# 查询 antd 组件信息、调试问题、运行 lint 等
-/antd
-```
-
-> 💡 如果你的项目是从本仓库克隆的，这些 skill 已经内置，无需额外安装。如需获取最新 skill 定义，可以从模板拉取更新或运行 `npx skills add ant-design/ant-design-pro` 刷新。
+| Skill | 用途 |
+|---|---|
+| `/pro-upgrade` | 对比最新 Ant Design Pro 模板并辅助升级，保留业务代码 |
+| `/antd` | 查询 antd 组件 API / demo / token，检查废弃用法，跨版本迁移 |
 
 ## 支持环境
 
-现代浏览器。
-
-| [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/edge/edge_48x48.png" alt="Edge" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Edge | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png" alt="Firefox" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Firefox | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png" alt="Chrome" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Chrome | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/safari/safari_48x48.png" alt="Safari" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Safari |
-| --- | --- | --- | --- |
-| Edge | last 2 versions | last 2 versions | last 2 versions |
-
-## 参与贡献
-
-我们非常欢迎你的贡献，你可以通过以下方式和我们一起共建 :smiley:：
-
-- 在你的公司或个人项目中使用 Ant Design Pro。
-- 通过 [Issue](http://github.com/ant-design/ant-design-pro/issues) 报告 bug 或进行咨询。
-- 提交 [Pull Request](http://github.com/ant-design/ant-design-pro/pulls) 改进 Pro 的代码。
+现代浏览器（Edge / Firefox / Chrome / Safari 最近两个版本）。

@@ -40,7 +40,7 @@ explorer-web/
 | `biome.json` | Biome lint + 格式化规则。**本项目唯一 linter**，无 ESLint/Prettier | ✅ |
 | `tailwind.config.js` | Tailwind 内容扫描路径（`src/**/*.tsx`） | ✅ |
 | `tailwind.css` | Tailwind 入口，由 `src/global.tsx` 导入生效 | ✅ |
-| `README.md` | 项目说明（当前为脚手架原版内容，可改写为业务说明） | 📦 |
+| `README.md` | 项目说明（快速开始、契约链路、包络约定、脚本一览） | ✅ |
 | `CLAUDE.md` | AI 协作约定：命令、红线规则、架构要点 | 🔧 |
 | `LICENSE` | MIT 许可（Alipay.inc 版权）。MIT 要求衍生项目保留原版权声明，建议保留 | ✅ |
 | `doctor.config.json` | react-doctor 检查规则（配合 `npm run doctor`） | 🔧 |
@@ -187,7 +187,6 @@ npm run openapi
 遗留事项（可选）：
 
 1. 删除示例页：`Admin.tsx`、`table-list/`；`Welcome` 替换为业务首页（连带 `docs/cheatsheet.md` 与 `config/md-raw-loader.cjs` 一并处理）
-2. `README.md` 改写为业务项目说明（现为脚手架原版，其中”Mock 数据”特性描述已过时）
 
 ## 九、日常开发约定（红线）
 
