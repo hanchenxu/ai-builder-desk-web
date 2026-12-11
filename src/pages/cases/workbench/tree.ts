@@ -13,6 +13,24 @@ export interface TreeNode {
   children: TreeNode[];
 }
 
+/** antd Tree 节点（key/title）；后端返回的是 id/name，不能直接传给 Tree。 */
+export interface AntdTreeNode {
+  key: string;
+  title: string;
+  children: AntdTreeNode[];
+}
+
+/** 转 antd Tree 数据：id→key（字符串，与 selectedKeys 一致），name→title */
+export function toAntdTreeData(
+  nodes: API.CaseDirectoryTreeItem[],
+): AntdTreeNode[] {
+  return nodes.map((n) => ({
+    key: String(n.id),
+    title: n.name,
+    children: toAntdTreeData(n.children ?? []),
+  }));
+}
+
 /** 转 TreeSelect 数据；excludeId 非空时剔除该节点及其子树（编辑改父时防选自身子树） */
 export function toTreeSelectData(
   nodes: API.CaseDirectoryTreeItem[],

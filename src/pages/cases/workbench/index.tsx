@@ -38,7 +38,7 @@ import {
 } from '@/services/ai-builder-desk-backend/testCase';
 import CaseForm from './components/CaseForm';
 import DirectoryForm from './components/DirectoryForm';
-import { findNode, flattenTree } from './tree';
+import { findNode, flattenTree, toAntdTreeData } from './tree';
 
 const EMPTY_TREE: API.CaseDirectoryTreeItem[] = [];
 
@@ -70,7 +70,7 @@ const CaseWorkbench: React.FC = () => {
 
   const flat = useMemo(() => flattenTree(tree), [tree]);
   useEffect(() => {
-    setExpandedKeys(flat.map((n) => n.id));
+    setExpandedKeys(['root', ...flat.map((n) => String(n.id))]);
   }, [flat]);
 
   const invalidateTree = () =>
@@ -205,7 +205,7 @@ const CaseWorkbench: React.FC = () => {
         title: (
           <span onClick={() => setSelectedDir(null)}>根目录（全部用例）</span>
         ),
-        children: tree,
+        children: toAntdTreeData(tree),
       },
     ],
     [tree],
@@ -247,7 +247,7 @@ const CaseWorkbench: React.FC = () => {
             </div>
             <Spin spinning={treeLoading}>
               <Tree
-                treeData={treeData as any}
+                treeData={treeData}
                 expandedKeys={expandedKeys as any}
                 onExpand={(keys) => setExpandedKeys(keys)}
                 selectedKeys={
