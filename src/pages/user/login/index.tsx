@@ -1,29 +1,19 @@
-import {
-  AlipayCircleOutlined,
-  LockOutlined,
-  MobileOutlined,
-  TaobaoCircleOutlined,
-  UserOutlined,
-  WeiboCircleOutlined,
-} from '@ant-design/icons';
+import { LockOutlined, MobileOutlined, UserOutlined } from '@ant-design/icons';
 import {
   LoginForm,
   ProFormCaptcha,
   ProFormCheckbox,
   ProFormText,
 } from '@ant-design/pro-components';
-import { Helmet, useModel } from '@umijs/max';
+import { Helmet, history, Link, useModel } from '@umijs/max';
 import { Alert, App, Button, Tabs } from 'antd';
 import { createStyles } from 'antd-style';
 import React, { startTransition, useState } from 'react';
 import { Footer } from '@/components';
-import { getFakeCaptcha, login } from '@/services/explorer-backend/user';
+import { getFakeCaptcha, login } from '@/services/ai-builder-desk-backend/user';
+import { saveToken } from '@/token';
 import Settings from '../../../../config/defaultSettings';
 
-/**
- * Validate redirect URL to prevent open redirect attacks.
- * Only allow same-origin relative paths starting with '/'.
- */
 const getSafeRedirectUrl = (redirect: string | null): string => {
   if (!redirect?.startsWith('/')) return '/';
 
@@ -74,27 +64,6 @@ const useStyles = createStyles(({ token }) => {
   };
 });
 
-const ActionIcons = () => {
-  const { styles } = useStyles();
-
-  return (
-    <>
-      <AlipayCircleOutlined
-        key="AlipayCircleOutlined"
-        className={styles.action}
-      />
-      <TaobaoCircleOutlined
-        key="TaobaoCircleOutlined"
-        className={styles.action}
-      />
-      <WeiboCircleOutlined
-        key="WeiboCircleOutlined"
-        className={styles.action}
-      />
-    </>
-  );
-};
-
 const LoginMessage: React.FC<{
   content: string;
 }> = ({ content }) => {
@@ -135,12 +104,20 @@ const Login: React.FC = () => {
 
   const handleSubmit = async (values: API.LoginParams) => {
     try {
+      // autoLogin 不发后端，只决定凭证存哪：勾选存 localStorage（关浏览器
+      // 仍在，自动登录），不勾存 sessionStorage（关浏览器即失效）
+      const { autoLogin, ...credentials } = values as API.LoginParams & {
+        autoLogin?: boolean;
+      };
       // 包络 code 非 0 时响应拦截器抛错；登录失败（40101）由本页内联展示，
       // 跳过全局错误处理
-      const res = await login({ ...values, type }, { skipErrorHandler: true });
+      const res = await login(
+        { ...credentials, type },
+        { skipErrorHandler: true },
+      );
       // 后端签发的登录凭证，供请求拦截器附加 Authorization: Bearer
       if (res.data?.token) {
-        localStorage.setItem('token', res.data.token);
+        saveToken(res.data.token, Boolean(autoLogin));
       }
       const defaultLoginSuccessMessage = '登录成功！';
       message.success(defaultLoginSuccessMessage);
@@ -181,12 +158,24 @@ const Login: React.FC = () => {
             maxWidth: '75vw',
           }}
           logo={<img alt="logo" src="/logo.svg" />}
-          title="Ant Design"
-          subTitle={'Ant Design 是西湖区最具影响力的 Web 设计规范'}
+          title="AI Builder Desk"
+          subTitle={'AI Builder Desk 是xxxxxxxxxxxxxxxxxx'}
           initialValues={{
             autoLogin: true,
           }}
-          actions={['loginWith', <ActionIcons key="icons" />]}
+          // actions={''}
+          actions={
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                gap: 8,
+              }}
+            >
+              还没有账号？
+              <Link to="/user/register">注册账号</Link>
+            </div>
+          }
           onFinish={async (values) => {
             await handleSubmit(values as API.LoginParams);
           }}
@@ -208,7 +197,7 @@ const Login: React.FC = () => {
           />
 
           {status === 'error' && loginType === 'account' && (
-            <LoginMessage content={'错误的用户名和密码(admin/ant.design)'} />
+            <LoginMessage content={'用户名或密码错误，请重新输入'} />
           )}
           {type === 'account' && (
             <>
@@ -218,7 +207,7 @@ const Login: React.FC = () => {
                   size: 'large',
                   prefix: <UserOutlined />,
                 }}
-                placeholder={'用户名: admin or user'}
+                placeholder={'请输入用户名'}
                 rules={[
                   {
                     required: true,
@@ -232,7 +221,7 @@ const Login: React.FC = () => {
                   size: 'large',
                   prefix: <LockOutlined />,
                 }}
-                placeholder={'密码: ant.design'}
+                placeholder={'请输入密码'}
                 rules={[
                   {
                     required: true,
@@ -244,7 +233,7 @@ const Login: React.FC = () => {
           )}
 
           {status === 'error' && loginType === 'mobile' && (
-            <LoginMessage content="验证码错误" />
+            <LoginMessage content="验证码错误，请重新输入" />
           )}
           {type === 'mobile' && (
             <>
@@ -314,6 +303,7 @@ const Login: React.FC = () => {
                 float: 'right',
                 padding: 0,
               }}
+              onClick={() => history.push('/user/forgot-password')}
             >
               忘记密码 ?
             </Button>

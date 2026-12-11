@@ -114,7 +114,7 @@ export default defineConfig({
    * @name layout 插件
    * @doc https://umijs.org/docs/max/layout-menu
    */
-  title: 'Explorer',
+  title: 'AI Builder Desk',
   layout: {
     ...defaultSettings,
   },
@@ -193,8 +193,8 @@ export default defineConfig({
       // schemaPath: "https://gw.alipayobjects.com/os/antfincdn/M%24jrzTTYJN/oneapi.json"
       schemaPath: join(__dirname, 'oneapi.json'),
       // 生成目录名：默认取 package.json 的 name，这里显式指向后端仓库，
-      // 服务层落在 src/services/explorer-backend/，语义为"调用哪个后端"
-      projectName: 'explorer-backend',
+      // 服务层落在 src/services/ai-builder-desk-backend/，语义为"调用哪个后端"
+      projectName: 'ai-builder-desk-backend',
       mock: false,
     },
   ],

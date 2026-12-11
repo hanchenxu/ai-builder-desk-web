@@ -11,12 +11,13 @@ const Settings: ProLayoutProps & {
   layout: 'mix',
   // mix 模式下必须开启菜单分割：顶部渲染一级菜单，左侧只渲染当前一级菜单的子菜单
   splitMenus: true,
+  siderWidth: 114,
   contentWidth: 'Fluid',
   fixedHeader: false,
   fixSiderbar: true,
   colorWeak: false,
-  title: 'Explorer',
-  logo: 'https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg',
+  title: 'AI Builder Desk',
+  logo: '/logo.svg',
   iconfontUrl: '',
   token: {
     // 参见ts声明，demo 见文档，通过token 修改样式

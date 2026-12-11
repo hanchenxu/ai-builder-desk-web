@@ -1,5 +1,4 @@
 import { BookOutlined } from '@ant-design/icons';
-import { history } from '@umijs/max';
 import { Button, Tooltip } from 'antd';
 import React from 'react';
 import useHeaderActionStyles from './style';
@@ -14,7 +13,12 @@ export const DocLink: React.FC = () => {
         icon={<BookOutlined />}
         aria-label="使用文档"
         onClick={() => {
-          history.push('/welcome');
+          // 外部链接用 window.open；umi 路由只处理站内路径
+          window.open(
+            'https://github.com/ant-design/ant-design-pro',
+            '_blank',
+            'noopener,noreferrer',
+          );
         }}
       />
     </Tooltip>

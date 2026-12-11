@@ -3,7 +3,8 @@ import { history, useModel } from '@umijs/max';
 import type { MenuProps } from 'antd';
 import { Spin } from 'antd';
 import React, { startTransition } from 'react';
-import { outLogin } from '@/services/explorer-backend/user';
+import { outLogin } from '@/services/ai-builder-desk-backend/user';
+import { clearToken } from '@/token';
 import HeaderDropdown from '../HeaderDropdown';
 
 type GlobalHeaderRightProps = {
@@ -33,7 +34,7 @@ const loginOut = async () => {
     // Local logout has already cleared user state; redirect should still proceed.
   }
   // 无论接口是否成功，都清理本地登录凭证
-  localStorage.removeItem('token');
+  clearToken();
   const { search, pathname } = window.location;
   const urlParams = new URL(window.location.href).searchParams;
   const searchParams = new URLSearchParams({

@@ -2,9 +2,10 @@ import { LinkOutlined } from '@ant-design/icons';
 import type { Settings as LayoutSettings } from '@ant-design/pro-components';
 import type { RequestConfig, RunTimeLayoutConfig } from '@umijs/max';
 import { history, Link } from '@umijs/max';
+import { message } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 // Initialize dayjs plugins globally
 dayjs.extend(relativeTime);
@@ -16,8 +17,9 @@ import {
   Footer,
   OfflineBanner,
 } from '@/components';
-import { currentUser as queryCurrentUser } from '@/services/explorer-backend/user';
+import { currentUser as queryCurrentUser } from '@/services/ai-builder-desk-backend/user';
 import defaultSettings from '../config/defaultSettings';
+import { bindMessage } from './messageBridge';
 import { errorConfig } from './requestErrorConfig';
 
 const isDev = process.env.NODE_ENV === 'development';
@@ -50,9 +52,12 @@ export async function getInitialState(): Promise<{
   // 如果不是登录页面，执行
   const { location } = history;
   if (
-    ![loginPath, '/user/register', '/user/register-result'].includes(
-      location.pathname,
-    )
+    ![
+      loginPath,
+      '/user/register',
+      '/user/forgot-password',
+      '/user/register-result',
+    ].includes(location.pathname)
   ) {
     const currentUser = await fetchUserInfo();
     return {
@@ -85,7 +90,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     },
     avatarProps: {
       src: initialState?.currentUser?.avatar,
-      title: 'ProUser',
+      // 顶栏头像右侧的用户名：跟随个人设置里保存的昵称
+      title: initialState?.currentUser?.name,
       render: (_, avatarChildren) => (
         <AvatarDropdown>{avatarChildren}</AvatarDropdown>
       ),
@@ -153,10 +159,23 @@ export const request: RequestConfig = {
   ...errorConfig,
 };
 
+/** 把可消费 context 的 message 实例桥接给非组件代码（全局 errorHandler，
+ * 见 src/messageBridge.ts）。注意不能用 App.useApp()——插件的 <App> 挂在
+ * innerProvider（布局之内），rootContainer 这层在它外面，useApp 只会拿到
+ * 空对象 fallback；message.useMessage() 自带 holder 且消费 ConfigProvider */
+function MessageBinder() {
+  const [messageApi, contextHolder] = message.useMessage();
+  useEffect(() => {
+    bindMessage(messageApi);
+  }, [messageApi]);
+  return contextHolder;
+}
+
 export function rootContainer(container: React.ReactNode) {
   return (
     <>
       <OfflineBanner />
+      <MessageBinder />
       <ErrorBoundary>{container}</ErrorBoundary>
     </>
   );

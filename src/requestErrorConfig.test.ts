@@ -1,6 +1,7 @@
 import { message } from 'antd';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { errorConfig } from './requestErrorConfig';
+import { clearToken } from './token';
 
 vi.mock('antd', () => ({
   message: {
@@ -15,10 +16,10 @@ describe('requestErrorConfig', () => {
   // biome-ignore lint/style/noNonNullAssertion: config handlers are always defined
   const errorHandler = errorConfig.errorConfig!.errorHandler!;
   // biome-ignore lint/style/noNonNullAssertion: interceptors are always defined
-  const responseInterceptor =
-    errorConfig.responseInterceptors![0] as unknown as (
-      response: InterceptorResponse,
-    ) => InterceptorResponse;
+  const responseInterceptors = errorConfig.responseInterceptors!;
+  const responseInterceptor = responseInterceptors[0] as unknown as (
+    response: InterceptorResponse,
+  ) => InterceptorResponse;
   // biome-ignore lint/style/noNonNullAssertion: interceptors are always defined
   const requestInterceptor = errorConfig.requestInterceptors![0] as (config: {
     headers?: Record<string, string>;
@@ -26,7 +27,7 @@ describe('requestErrorConfig', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.removeItem('token');
+    clearToken();
   });
 
   describe('responseInterceptor（包络预处理）', () => {
@@ -140,6 +141,12 @@ describe('requestErrorConfig', () => {
       localStorage.setItem('token', 'abc123');
       const result = requestInterceptor({ headers: {} });
       expect(result.headers?.Authorization).toBe('Bearer abc123');
+    });
+
+    it('sessionStorage 有 token 时也附加 Authorization 头', () => {
+      sessionStorage.setItem('token', 'sess-token');
+      const result = requestInterceptor({ headers: {} });
+      expect(result.headers?.Authorization).toBe('Bearer sess-token');
     });
 
     it('无 token 时不附加 Authorization 头', () => {

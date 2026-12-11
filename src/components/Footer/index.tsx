@@ -21,7 +21,7 @@ const Footer: React.FC = () => {
 
   return (
     <div className={styles.footer}>
-      <div className={styles.copyright}>Explorer &copy; {year}</div>
+      <div className={styles.copyright}>AI Builder Desk &copy; {year}</div>
     </div>
   );
 };

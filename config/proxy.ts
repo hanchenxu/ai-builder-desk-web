@@ -10,7 +10,7 @@
  * @doc https://umijs.org/docs/guides/proxy
  */
 export default {
-  // 代理到自研 FastAPI 后端（explorer-backend，端口 8002）。
+  // 代理到自研 FastAPI 后端（ai-builder-desk-backend，端口 8002）。
   // 注意不能用 8001：dev server 跑在 8000 时，utoopack 会占用 8001 作内部端口。
   dev: {
     // localhost:8000/api/** -> http://localhost:8002/api/**

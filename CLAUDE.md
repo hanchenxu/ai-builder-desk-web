@@ -8,11 +8,11 @@ Ant Design Pro — React enterprise boilerplate on Umi Max v4, antd v6, ProCompo
 
 `npm start` (dev, port 8000, `/api/**` proxied to the FastAPI backend on 8002), `npm run build` (utoopack), `npm run lint` (Biome+tsc), `npm run test` (vitest), `npx antd lint ./src` (antd-specific checks).
 
-Other: `npm run openapi` (regenerate `src/services/explorer-backend/` from the OpenAPI snapshot in `config/oneapi.json`), `npm run biome` (auto-fix), `npm run tsc` (type-check only).
+Other: `npm run openapi` (regenerate `src/services/ai-builder-desk-backend/` from the OpenAPI snapshot in `config/oneapi.json`), `npm run biome` (auto-fix), `npm run tsc` (type-check only).
 
 ## Critical Rules
 
-- **Never hand-edit `src/services/explorer-backend/`** — auto-generated from `config/oneapi.json` (snapshot of the FastAPI backend's `/openapi.json`; directory name set via `openAPI.projectName` in `config/config.ts`). Contract changes: export the snapshot → `npm run openapi` → adapt pages to compile errors. Batch delete = `Promise.all` over per-item DELETE (no batch endpoint)
+- **Never hand-edit `src/services/ai-builder-desk-backend/`** — auto-generated from `config/oneapi.json` (snapshot of the FastAPI backend's `/openapi.json`; directory name set via `openAPI.projectName` in `config/config.ts`). Contract changes: export the snapshot → `npm run openapi` → adapt pages to compile errors
 - **Biome only** — no ESLint, no Prettier. Both `npm run lint` and `npx antd lint ./src` must pass before commit
 - **Always `npx antd info <Component>` before writing antd code** — don't guess APIs from memory
 - **Conventional commits** required (commitlint enforced)
@@ -25,7 +25,9 @@ Other: `npm run openapi` (regenerate `src/services/explorer-backend/` from the O
 
 **Convention files** (`src/`): `app.tsx` (runtime config + `getInitialState`), `access.ts` (permissions), `global.tsx` (side effects), `loading.tsx`, `typings.d.ts`.
 
-**Auth**: token-based against the FastAPI backend. Login page stores the token in `localStorage`; `src/requestErrorConfig.ts` interceptor attaches `Authorization: Bearer`; logout (AvatarDropdown) clears it. `getInitialState()` → `GET /api/currentUser`. **Unified envelope (方案 B)**: every response is HTTP 200 + `{code, message, data}`; the response interceptor throws `BizError` when `code !== 0`, and `errorHandler` dispatches by code (40100 → clear token + redirect login; others → toast). Callers that handle errors themselves pass `skipErrorHandler: true`. Error codes live in `../explorer-backend/app/exceptions.py` — keep both ends in sync. Backend creds: `admin`/`ant.design` or `user`/`ant.design` (backend dir `../explorer-backend`, JSON-file storage).
+**Auth**: token-based against the FastAPI backend. Login page stores the token via `src/token.ts` (autoLogin checked → `localStorage`, unchecked → `sessionStorage`); `src/requestErrorConfig.ts` interceptor attaches `Authorization: Bearer`; logout (AvatarDropdown) clears it. `getInitialState()` → `GET /api/currentUser` — **pages that must render logged-out (login/register/forgot-password) are skipped in its skip-list in `src/app.tsx`; adding a new auth page means adding it there**. Register (`/user/register`) and forgot-password (`/user/forgot-password`) pages live under `src/pages/user/`; both reuse the LoginForm skeleton, submit via `skipErrorHandler` + inline Alert for business errors (40901 username-exists, 40402 reset-info-mismatch — inline by their pages, same pattern as 40101 on login), and redirect to `/user/login` via full `window.location.href` on success (no auto-login / token cleared respectively). **Unified envelope (方案 B)**: every response is HTTP 200 + `{code, message, data}`; the response interceptor throws `BizError` when `code !== 0`, and `errorHandler` dispatches by code (40100 → clear token + redirect login; 40001 old-password-wrong handled inline by the settings page via `skipErrorHandler`; others → toast). Callers that handle errors themselves pass `skipErrorHandler: true`. Error codes live in `../ai-builder-desk-backend/app/exceptions.py` (mirrored in the exported `ErrorCode` const in `src/requestErrorConfig.ts`) — keep both ends in sync. No seeded accounts — registration is the only account entry point (new users get access "user"; admin is granted manually via sqlite, see backend README). Mobile-code login tab is kept but non-functional: its mock behavior logged in as the now-deleted seeded admin, so it always fails 40101.
+
+**Test cases**: routes `/cases/library` (library CRUD + members modal) and `/cases/workbench` (three-pane: directory tree / case table / detail Drawer) under the Chinese menu group 测试用例; `library_id` travels via URL query. Pages live in `src/pages/cases/` with local components (`LibraryForm`, `MembersModal`, `DirectoryForm`, `CaseForm`) and tree helpers (`workbench/tree.ts`: flattenTree/toTreeSelectData/findNode). Services come from generated `caseLibrary.ts`/`caseDirectory.ts`/`testCase.ts` — never hand-edit. No new `access` keys: backend filters visible libraries by membership and any logged-in user may create a library; library roles are admin (write) / viewer (read-only), system admin bypasses membership. `CaseForm` uses `ProFormList` for 0–30 steps (`step_no` 1–30 server-side); members are entered manually because the backend has no user-list endpoint.
 
 **State**: `useModel('filename')` for global hooks (`src/models/`). `useModel('@@initialState')` for currentUser/settings. ProTable `request` prop for most data loading. `@tanstack/react-query` for complex server state.
 
@@ -35,7 +37,7 @@ Other: `npm run openapi` (regenerate `src/services/explorer-backend/` from the O
 
 **i18n**: removed — all copy is hardcoded Chinese. Write Chinese text directly; do not reintroduce `formatMessage`/`src/locales`.
 
-**Backend**: `../explorer-backend` (FastAPI, port 8002, JSON-file storage, own CLAUDE.md). Dev wiring: `config/proxy.ts` proxies `/api/**` → `http://localhost:8002`. Port 8001 is unavailable — utoopack uses it internally while the dev server runs on 8000.
+**Backend**: `../ai-builder-desk-backend` (FastAPI, port 8002, SQLite storage, own CLAUDE.md). Dev wiring: `config/proxy.ts` proxies `/api/**` → `http://localhost:8002`. Port 8001 is unavailable — utoopack uses it internally while the dev server runs on 8000.
 
 ## AI Skills
 
